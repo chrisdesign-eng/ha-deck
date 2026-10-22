@@ -1,0 +1,21 @@
+services:
+  ha-deck:
+    build:
+      context: .
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-alpine}
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+    image: ha-deck-server:2.1.1
+    container_name: ha-deck
+    restart: unless-stopped
+    ports:
+      - "8099:8099"
+    volumes:
+      - ./data:/data          # 账号、设置、户型、模型、门铃抓拍都在这里，备份这个目录即可
+    environment:
+      - TZ=Asia/Shanghai
+      # 可选：首次启动时直接连接 HA（也可以在网页的初始化页面里填写）
+      # - HA_URL=http://192.168.1.10:8123
+      # - HA_TOKEN=你的长期访问令牌
+      # 放在 Nginx、Caddy、群晖反向代理后面时打开，用来识别访问者的真实 IP（登录保护需要）
+      # - TRUST_PROXY=1
