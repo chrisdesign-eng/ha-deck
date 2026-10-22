@@ -27,7 +27,7 @@ import { Bots } from './lib/bots.js';
 import { EEW } from './lib/eew.js';
 import { Doorbell } from './lib/doorbell.js';
 
-const VERSION = '2.1.1';
+const VERSION = '2.1.2';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8099);
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
@@ -67,6 +67,8 @@ const bots = new Bots(settings, ai, fetchX, events);
 const notifier = new Notifier(settings, ha, fetchX, bots);
 new Alerts(settings, ha, events, notifier);
 const clients = new Set();
+// close live connections whose session was removed (logout, account deleted, password changed)
+function dropStaleClients() { for (const c of clients) if (!auth.session(c.sess.sid)) { try { c.close(4001, 'signed out'); } catch {} } }
 function broadcast(obj, exceptSid) {
   const text = JSON.stringify(obj);
   for (const c of clients) if (c.readyState === 1 && c.sess.sid !== exceptSid) c.send(text);
@@ -100,12 +102,14 @@ const sessionCookie = (req, sid, maxAge) => `deck_sid=${sid}; Path=/; HttpOnly; 
 // ---------------- live connections (one relayed HA socket per open panel) ----------------
 events.on('event', ev => broadcast({ type: 'deck_event', event: ev }));
 
-// members can control devices but not change Home Assistant itself
-const MEMBER_BLOCK = /^(config\/(?!.*\/list$)|auth\/|frontend\/set_user_data|backup\/|supervisor\/|hassio\/|repairs\/|person\/|zone\/|lovelace\/config\/(save|delete)|homeassistant\/|energy\/save|recorder\/)/;
-const MEMBER_BLOCK_DOMAINS = new Set(['homeassistant', 'hassio', 'backup', 'recorder', 'system_log', 'logger', 'shell_command', 'python_script', 'hassio']);
+// members can control devices but not change Home Assistant itself.
+// An allowlist of the message types the panel actually uses: anything else (execute_script,
+// config_entries/*, auth/*, backup/*, …) would let a member act as the admin's HA token.
+const MEMBER_ALLOW = /^(get_states|get_config|get_services|ping|subscribe_events|unsubscribe_events|call_service|config\/[a-z_]+_registry\/list(_for_display)?|frontend\/get_user_data|history\/history_during_period|camera\/stream|weather\/subscribe_forecast)$/;
+const MEMBER_BLOCK_DOMAINS = new Set(['homeassistant', 'hassio', 'backup', 'recorder', 'system_log', 'logger', 'shell_command', 'python_script', 'pyscript', 'rest_command', 'hassio']);
 function allowedMsg(m, user) {
   if (user.role === 'admin') return true;
-  if (MEMBER_BLOCK.test(m.type || '')) return false;
+  if (!m || typeof m.type !== 'string' || !MEMBER_ALLOW.test(m.type)) return false;
   if (m.type === 'call_service' && MEMBER_BLOCK_DOMAINS.has(m.domain)) return false;
   return true;
 }
@@ -139,6 +143,8 @@ function relay(client, sess) {
     let m; try { m = JSON.parse(data); } catch { return; }
     for (const one of Array.isArray(m) ? m : [m]) {
       if (one.type === 'auth') continue; // the token lives on the server
+      if (!one || typeof one !== 'object') continue;
+      if (!auth.session(sess.sid)) { client.close(4001, 'signed out'); return; }   // account deleted, signed out or password changed
       if (!allowedMsg(one, sess.user)) { client.send(JSON.stringify({ id: one.id, type: 'result', success: false, error: { code: 'forbidden', message: '家庭成员账号不能修改 Home Assistant 配置' } })); continue; }
       const t = JSON.stringify(one);
       authed && up.readyState === 1 ? up.send(t) : queue.push(t);
@@ -220,22 +226,22 @@ route('POST', '/api/login', { auth: 'none' }, async ({ req, res, body, ip }) => 
   send(res, 200, { ok: true, user: { name: u.name, role: u.role } }, { 'Set-Cookie': sessionCookie(req, sid, 30 * 86400) });
 });
 
-route('POST', '/api/logout', { auth: 'user' }, ({ req, res, sess }) => { auth.logout(sess.sid); send(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, '', 0) }); });
+route('POST', '/api/logout', { auth: 'user' }, ({ req, res, sess }) => { auth.logout(sess.sid); dropStaleClients(); send(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, '', 0) }); });
 
 route('POST', '/api/me/password', { auth: 'user' }, ({ res, sess, body }) => {
   if (!auth.verify(sess.user.name, body.current)) return send(res, 400, { error: '当前密码不对' });
-  auth.setPassword(sess.user.id, body.password); send(res, 200, { ok: true });
+  auth.setPassword(sess.user.id, body.password, sess.sid); dropStaleClients(); send(res, 200, { ok: true });
 });
 
 // users (admin)
 route('GET', '/api/users', { auth: 'admin' }, ({ res }) => send(res, 200, auth.list()));
 route('POST', '/api/users', { auth: 'admin' }, ({ res, body }) => { const u = auth.createUser(body.name, body.password, body.role); send(res, 200, { id: u.id }); });
-route('PUT', '/api/users/:id', { auth: 'admin' }, ({ res, body, params }) => {
-  auth.updateUser(params.id, body); if (body.password) auth.setPassword(params.id, body.password); send(res, 200, { ok: true });
+route('PUT', '/api/users/:id', { auth: 'admin' }, ({ res, body, params, sess }) => {
+  auth.updateUser(params.id, body); if (body.password) auth.setPassword(params.id, body.password, params.id === sess.user.id ? sess.sid : null); dropStaleClients(); send(res, 200, { ok: true });
 });
 route('DELETE', '/api/users/:id', { auth: 'admin' }, ({ res, params, sess }) => {
   if (params.id === sess.user.id) return send(res, 400, { error: '不能删除自己' });
-  auth.deleteUser(params.id); send(res, 200, { ok: true });
+  auth.deleteUser(params.id); dropStaleClients(); send(res, 200, { ok: true });
 });
 route('GET', '/api/guard', { auth: 'admin' }, ({ res }) => send(res, 200, { blocked: auth.blockedList(), cfg: auth.cfg() }));
 route('DELETE', '/api/guard/:ip', { auth: 'admin' }, ({ res, params }) => { auth.unblock(decodeURIComponent(params.ip)); send(res, 200, { ok: true }); });
@@ -415,7 +421,7 @@ route('GET', '/api/events', { auth: 'user' }, ({ res, u }) => send(res, 200, eve
 route('POST', '/api/v1/mcp', { auth: 'none', noCsrf: true, limit: 1024 * 1024 }, async ({ req, res, body, u }) => {
   const key = settings.get().mcp.key;
   const given = (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || u.searchParams.get('key') || '';
-  const ok = given.length === key.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(key));
+  const ok = !!key && Buffer.byteLength(given) === Buffer.byteLength(key) && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(key));
   if (!ok) return send(res, 401, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'MCP 密钥不对' } });
   const r = await mcp.handle(body, 'MCP 客户端');
   if (!r) { res.writeHead(202); return res.end(); }
@@ -482,4 +488,6 @@ server.listen(PORT, () => {
   log(`寓控中枢 ${VERSION} 已启动：http://0.0.0.0:${server.address().port}  数据目录：${DATA}`);
   if (!auth.hasUsers()) log('首次使用：用浏览器打开上面的地址，创建管理员账号');
 });
+// a failed background task (HA, bots, push) must not take the whole server down
+process.on('unhandledRejection', e => log('后台任务出错：', e?.stack || e));
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { log('正在退出'); server.close(); process.exit(0); });

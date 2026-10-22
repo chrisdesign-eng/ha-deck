@@ -781,7 +781,7 @@ function card(e){
   if (d==='switch' || d==='input_boolean'){
     const on = e.state==='on';
     return `<article class="card switch tap${on?' on':''}${un}" data-id="${id}" data-act="toggle" tabindex="0" role="switch" aria-checked="${on}">
-      <div class="top"><div class="ic">${ico('plug')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${stateText(e)}</div></div><div class="sw" aria-hidden="true"></div></div></article>`;
+      <div class="top"><div class="ic">${ico('plug')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="sw" aria-hidden="true"></div></div></article>`;
   }
   if (d==='fan'){
     const on = e.state==='on', p = on ? (a.percentage ?? 100) : 0;
@@ -802,7 +802,7 @@ function card(e){
     return `<article class="card climate wide${m!=='off'?' on':''}${un}" data-id="${id}" style="--mc:${mc}">
       <div class="top"><div class="ic" style="color:${m!=='off'?mc:'var(--mute)'}">${ico(m==='heat'?'sun':m==='off'?'thermo':'snow')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${ml}${cur!=null?`，室温 ${cur}°C`:''}</div></div></div>
       <div class="clim">
-        <div class="dial${canDrag?' drag':''}"${canDrag?` data-dial tabindex="0" role="slider" aria-label="${nm} 目标温度" aria-valuemin="${min}" aria-valuemax="${max}" aria-valuenow="${t}" data-min="${min}" data-max="${max}" data-step="${a.target_temp_step || (S.live?1:0.5)}"`:''}>
+        <div class="dial${canDrag?' drag':''}"${canDrag?` data-dial tabindex="0" role="slider" aria-label="${nm} 目标温度" aria-valuemin="${min}" aria-valuemax="${max}" aria-valuenow="${t}" data-min="${min}" data-max="${max}" data-step="${a.target_temp_step || 0.5}"`:''}>
           <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
             <circle cx="66" cy="66" r="${R}" fill="none" style="stroke:var(--track)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${arc} ${C}" transform="rotate(135 66 66)"/>
             <circle cx="66" cy="66" r="${R}" fill="none" style="stroke:${m!=='off'?mc:'var(--dim)'};filter:drop-shadow(0 0 6px ${m!=='off'?mc:'transparent'});transition:stroke-dasharray .4s" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(arc*f).toFixed(1)} ${C}" transform="rotate(135 66 66)" class="dl-val"/>
@@ -820,7 +820,7 @@ function card(e){
   }
   if (d==='cover'){
     const pos = a.current_position ?? (e.state==='open'?100:0);
-    const st = {opening:'打开中',closing:'关闭中',open:`已打开 ${pos}%`,closed:'已关闭'}[e.state] || stateText(e);
+    const st = {opening:'打开中',closing:'关闭中',open:`已打开 ${pos}%`,closed:'已关闭'}[e.state] || esc(stateText(e));
     const canPos = !('supported_features' in a) || (a.supported_features & 4);
     return `<article class="card cover${un}" data-id="${id}">
       <div class="top"><div class="ic">${ico('curtain')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${st}</div></div></div>
@@ -835,7 +835,7 @@ function card(e){
     const playing = e.state==='playing', off = ['off','standby','idle'].includes(e.state);
     const v = Math.round((a.volume_level ?? 0)*100);
     return `<article class="card media wide${playing?'':' paused'}${un}" data-id="${id}">
-      <div class="top"><div class="ic" style="${playing?'color:var(--ice);background:rgba(95,212,255,.14)':''}">${ico('tv')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${stateText(e)}</div></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+      <div class="top"><div class="ic" style="${playing?'color:var(--ice);background:rgba(95,212,255,.14)':''}">${ico('tv')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
       <div class="now"><div class="art" aria-hidden="true"></div><div style="min-width:0"><div class="ttl">${esc(a.media_title || (off?'未在播放':'—'))}</div><div class="st">${esc(a.media_artist || a.app_name || '')}</div></div></div>
       <div class="transport">
         <button class="tp" type="button" data-act="media_previous_track" aria-label="上一个">${ico('prev',16)}</button>
@@ -848,7 +848,7 @@ function card(e){
   if (d==='lock'){
     const locked = e.state==='locked', armed = S.armed===e.entity_id;
     return `<article class="card lock tap${locked?'':' unlocked'}${armed?' arm':''}${un}" data-id="${id}" data-act="lock" tabindex="0" role="button">
-      <div class="top"><div class="ic">${ico(locked?'lock':'unlock')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${stateText(e)}</div></div></div>
+      <div class="top"><div class="ic">${ico(locked?'lock':'unlock')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div></div>
       <div class="${armed?'hint':'st'}">${armed?'再点一次确认开锁':locked?'点击开锁（需确认）':'点击上锁'}</div>
     </article>`;
   }
@@ -1070,7 +1070,7 @@ document.addEventListener('click', ev => {
   if (!e || UNAVAIL.has(e.state)) { toast('设备离线'); return; }
   if (a==='toggle') call(d==='input_boolean'?'input_boolean':d, 'toggle', {}, id);
   else if (a==='tup' || a==='tdown'){
-    const step = e.attributes.target_temp_step || (S.live?1:0.5);
+    const step = e.attributes.target_temp_step || 0.5;
     const t = clamp((e.attributes.temperature ?? 24) + (a==='tup'?step:-step), e.attributes.min_temp ?? 16, e.attributes.max_temp ?? 30);
     e.attributes.temperature = t; updateEntity(id);
     clearTimeout(tempTimers[id]); tempTimers[id] = setTimeout(()=>call('climate','set_temperature',{temperature:t},id), 500);

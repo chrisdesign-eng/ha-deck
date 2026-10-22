@@ -25,7 +25,7 @@ const llm = http.createServer((req, res) => {
 });
 // push receiver (pretends to be ntfy)
 const pushes = [];
-const push = http.createServer((req, res) => { let b = ''; req.on('data', c => b += c); req.on('end', () => { pushes.push({ title: decodeURIComponent(req.headers.title || ''), body: b }); res.writeHead(200); res.end('{}'); }); });
+const push = http.createServer((req, res) => { let b = ''; req.on('data', c => b += c); req.on('end', () => { pushes.push({ title: new URL(req.url, 'http://x').searchParams.get('title') || '', body: b }); res.writeHead(200); res.end('{}'); }); });
 
 // fake Wolfx EEW feed
 import { WebSocketServer } from 'ws';
@@ -88,6 +88,8 @@ try {
   mw.w.send(JSON.stringify({ id: 9, type: 'config/area_registry/create', name: 'x' })); mw.w.send(JSON.stringify({ id: 10, type: 'call_service', domain: 'homeassistant', service: 'restart' })); mw.w.send(JSON.stringify({ id: 11, type: 'config/area_registry/list' })); await sleep(300);
   ok(mw.msgs.find(m => m.id === 9)?.error?.code === 'forbidden' && mw.msgs.find(m => m.id === 10)?.error?.code === 'forbidden', 'member cannot change HA config or restart');
   ok(mw.msgs.find(m => m.id === 11)?.success, 'member can read area list');
+  mw.w.send(JSON.stringify({ id: 12, type: 'execute_script', sequence: [{ service: 'homeassistant.restart' }] })); mw.w.send(JSON.stringify({ id: 13, type: 'config_entries/delete', entry_id: 'x' })); mw.w.send(JSON.stringify({ id: 14, type: 'auth/long_lived_access_token', client_name: 'x', lifespan: 3650 })); await sleep(300);
+  ok([12, 13, 14].every(id => mw.msgs.find(m => m.id === id)?.error?.code === 'forbidden'), 'member cannot run scripts, delete integrations or mint tokens');
 
   console.log('deck storage & models');
   r = await api('PUT', '/api/deck', { cfg: { title: '我的家' }, plan: { rooms: [] } }); await sleep(150);
@@ -124,6 +126,8 @@ try {
 
   console.log('MCP');
   const key = (await api('GET', '/api/status')).body.mcpKey;
+  const rpcNull = await fetch(BASE + '/api/v1/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (await api('GET', '/api/status')).body.mcpKey }, body: JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'initialize', params: null }) });
+  ok(rpcNull.status === 200 && (await rpcNull.json()).result?.serverInfo, 'MCP tolerates params: null');
   const rpc = (b, k = key) => fetch(BASE + '/api/v1/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k }, body: JSON.stringify(b) });
   let x = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 't' } } }, 'bad'); ok(x.status === 401, 'MCP rejects wrong key');
   x = await (await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } })).json(); ok(x.result?.serverInfo?.name === 'ha-deck', 'MCP initialize');
@@ -175,6 +179,18 @@ try {
   r = await api('POST', '/api/doorbell/unlock', {}, { cookie: mcookie, keepCookie: true }); ok(r.status === 200 && calls.some(c => c.svc === 'unlock'), 'swipe to unlock');
   r = await api('DELETE', '/api/doorbell/snapshots/' + snapFile); ok(r.body.ok === true, 'admin deletes snapshot');
   r = await api('GET', '/api/doorbell/snapshots?all=1'); ok(r.body.length === 0, 'snapshot list empty after delete');
+
+  console.log('accounts');
+  r = await api('POST', '/api/me/password', { current: 'mama1234', password: 'mama5678' }, { cookie: mcookie, keepCookie: true }); ok(r.status === 200, 'member changes own password');
+  r = await api('GET', '/api/deck', undefined, { cookie: mcookie, keepCookie: true }); ok(r.status === 200, 'still signed in after changing password');
+  r = await api('POST', '/api/users', { name: 'guest1', password: 'guest1234', role: 'member' }); const gid = r.body.id;
+  const gl = await fetch(BASE + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Deck': '1' }, body: JSON.stringify({ name: 'guest1', password: 'guest1234' }) });
+  const gw = await wsOpen(gl.headers.get('set-cookie').split(';')[0]); let gClosed = false; gw.w.on('close', () => { gClosed = true; });
+  r = await api('DELETE', '/api/users/' + gid); await sleep(400);
+  ok(r.status === 200 && gClosed, 'deleting an account closes its live connection');
+  r = await api('PUT', '/api/users/' + gid, { name: '<b>x</b>' }); ok(r.status === 400, 'rename rejects bad user names');
+  r = await api('PUT', '/api/settings', { mcp: { key: '' } }); ok(r.body.settings.mcp.key && r.body.settings.mcp.key.length > 10, 'MCP key can never be empty');
+  r = await (await fetch(BASE + '/api/v1/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) })).status; ok(r === 401, 'MCP refuses an empty key');
 
   console.log('backup');
   const bk = await fetch(BASE + '/api/backup', { headers: { Cookie: cookie } }); const bkj = await bk.json();

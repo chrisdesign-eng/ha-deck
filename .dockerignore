@@ -6,3 +6,7 @@ test
 .env
 .env.*
 .github
+web
+e2e
+standalone
+*.zip
