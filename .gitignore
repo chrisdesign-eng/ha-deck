@@ -6,3 +6,7 @@ data/
 !.env.example
 .DS_Store
 coverage/
+
+# panel build
+web/ha-deck.html
+node_modules

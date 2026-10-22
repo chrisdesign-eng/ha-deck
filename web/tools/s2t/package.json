@@ -1,0 +1,6 @@
+{
+  "name": "ha-deck-s2t",
+  "private": true,
+  "description": "Build helper: generates the 简→繁 maps for the Traditional Chinese UI",
+  "dependencies": { "opencc-js": "^1.0.5" }
+}

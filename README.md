@@ -12,12 +12,34 @@ npm audit --omit=dev
 
 测试在临时数据目录中启动真实服务，覆盖页面与资源、初始化、会话、管理员与家庭成员权限、设置密钥脱敏、异常 Cookie，以及重启后数据保留，不会连接真实 Home Assistant。GitHub Actions 会在 Node.js 20 和 22 上运行测试并检查 Docker 构建。
 
+完整功能测试（端口 18099、18123、18202 需要空闲）：
+
+```bash
+npm run test:e2e
+```
+
+它启动一个模拟的 Home Assistant（`e2e/mock-ha.js`），覆盖初始化、登录保护、设备控制中转、智能管家快速通道和大模型工具调用、MCP、提醒推送、地震预警、门铃抓拍与开门、摄像头快照与 HLS 转发、3D 模型上传、备份还原和配置自愈，共 76 项。
+
+### 修改面板界面
+
+面板源码在 `web/src/`：`deck.html` 是主体，`m_*.js / .css / .html` 是各功能模块，`en.tsv` 是英文界面翻译表。`public/index.html` 和 `standalone/ha-deck.html` 都由构建脚本生成，不要直接改。需要 Python 3 和 Node.js：
+
+```bash
+(cd web/tools/s2t && npm install)   # 只需一次，用于生成繁体中文对照表
+npm run build:web
+```
+
+构建会更新 `public/index.html`（服务端页面）和 `standalone/ha-deck.html`（单文件版），并生成预览用的 `web/ha-deck.html`（不提交）。界面里新增中文文字后，构建会列出 `en.tsv` 里还缺的英文翻译。第三方库（three.js、hls.js）、示例户型和图标放在 `public/vendor/`，两个版本共用。
+
 ## 仓库与数据
 
 - `server.js`：HTTP 与 WebSocket 服务入口。
 - `lib/`：账号、设置、HA、AI、提醒和门铃等模块。
 - `public/`：面板和本地静态资源。
-- `test/`：服务集成测试。
+- `test/`：服务集成测试（`npm test`）。
+- `e2e/`：模拟 Home Assistant 的完整功能测试（`npm run test:e2e`）。
+- `web/`：面板源码和构建脚本。
+- `standalone/`：单文件版，由 `web/` 构建生成。
 - `data/`：账号、会话、令牌与用户数据；运行时创建，已加入忽略规则。
 
 不要提交真实 HA 令牌、AI 密钥、备份文件或 `.env`。首次启动后立即创建管理员账号。

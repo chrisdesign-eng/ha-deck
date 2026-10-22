@@ -1,0 +1,18 @@
+<div class="auth" id="auth" hidden>
+  <form class="auth-card" id="authForm" autocomplete="on">
+    <div class="auth-brand"><span class="logo" aria-hidden="true"></span>寓控中枢</div>
+    <h2 id="authTitle">登录寓控中枢</h2>
+    <p class="note" id="authNote"></p>
+    <div class="field"><label for="auName">用户名</label><input id="auName" name="username" autocomplete="username" required maxlength="32"></div>
+    <div class="field"><label for="auPass">密码</label><input id="auPass" name="password" type="password" autocomplete="current-password" required minlength="6"></div>
+    <div class="auth-setup" id="auSetup" hidden>
+      <div class="field"><label for="auPass2">再输入一次密码</label><input id="auPass2" type="password" autocomplete="new-password"></div>
+      <div class="auth-sep">Home Assistant（可以稍后在设置里填写）</div>
+      <div class="field"><label for="auHa">地址</label><input id="auHa" placeholder="http://192.168.1.10:8123" inputmode="url"></div>
+      <div class="field"><label for="auTok">长期访问令牌</label><input id="auTok" type="password" placeholder="HA 个人资料 → 安全 → 长期访问令牌"></div>
+      <label class="ad-chk"><input type="checkbox" id="auInsecure">HA 使用自签名 HTTPS 证书</label>
+    </div>
+    <p class="err" id="auErr" hidden></p>
+    <button class="primary" type="submit" id="auBtn">登录</button>
+  </form>
+</div>
