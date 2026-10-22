@@ -2,6 +2,18 @@
 
 版本：**2.1.1** · Node.js 20+ · Docker / 本地运行
 
+给 Home Assistant 用的全屋控制面板：3D 户型、设备卡片、天气与空气、摄像头监控墙、门铃、智能管家、地震预警。适配电脑、iPad 和 iPhone，支持简体中文、繁體中文和 English。有两种用法：
+
+| | 单文件版 | 服务端版（推荐） |
+|---|---|---|
+| 在哪里 | [`standalone/ha-deck.html`](standalone/ha-deck.html) | 本仓库根目录 |
+| 怎么部署 | 放进 HA 配置目录的 `www` 文件夹，用 `http://HA地址:8123/local/ha-deck.html` 打开 | 在自己的服务器上用 Docker 运行 |
+| HA 令牌 | 保存在各个浏览器里 | 只保存在服务器上 |
+| 设置和户型 | 每台设备各存一份 | 所有设备共用 |
+| 账号登录、家庭成员 | — | ✓ |
+| 智能管家（AI）、MCP 语音设备、Telegram / 企业微信机器人 | — | ✓ |
+| 安防推送、地震预警、门铃抓拍 | — | ✓ |
+
 ## 开发与检查
 
 ```bash
@@ -211,3 +223,14 @@ docker compose up -d --build
 | `POST /api/camera/<实体>/hls`、`GET /api/hls/…` | 摄像头 HLS 视频流转发（需要登录） |
 
 MCP 工具：`home_command`（一句中文指令）、`list_devices`、`get_state`、`control_device`、`activate_scene`。
+
+## 第三方组件
+
+- [three.js](https://threejs.org/)（MIT）
+- [hls.js](https://github.com/video-dev/hls.js)（Apache-2.0）
+- [OpenCC](https://github.com/BYVoid/OpenCC) / opencc-js（Apache-2.0，仅构建时使用）
+- 地震预警数据来自 [Wolfx](https://wolfx.jp/) 和 USGS
+
+## 版权
+
+私有项目，版权所有，保留所有权利。未经作者许可，不得复制、分发或用于商业用途。上面列出的第三方组件按各自的许可证使用。
