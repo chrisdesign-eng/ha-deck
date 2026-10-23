@@ -139,3 +139,4 @@
   .perf small{margin-left:auto}
 }
 .settings .actions button,.mbox .actions button{display:inline-flex;align-items:center;gap:6px}
+.upd-notes{white-space:pre-wrap;max-height:320px;overflow:auto}

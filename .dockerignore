@@ -10,3 +10,6 @@ web
 e2e
 standalone
 *.zip
+backups
+update.log
+update.sh

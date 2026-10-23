@@ -34,7 +34,7 @@ eewWss.on('connection', (s, req) => { s.path = req.url; eewSocks.push(s); });
 await new Promise(r => eewHttp.listen(18202, r));
 await startMock(); await new Promise(r => llm.listen(18200, r)); await new Promise(r => push.listen(18201, r));
 fs.mkdirSync('public', { recursive: true }); if (!fs.existsSync('public/index.html')) fs.writeFileSync('public/index.html', '<!doctype html><title>t</title>');
-const srv = spawn('node', ['server.js'], { cwd: new URL('../', import.meta.url), env: { ...process.env, DATA_DIR: DATA, PORT: '18099', EEW_WS_BASE: 'ws://127.0.0.1:18202/' }, stdio: ['ignore', 'pipe', 'pipe'] });
+const srv = spawn('node', ['server.js'], { cwd: new URL('../', import.meta.url), env: { ...process.env, DATA_DIR: DATA, PORT: '18099', EEW_WS_BASE: 'ws://127.0.0.1:18202/', GITHUB_API: 'http://127.0.0.1:18204' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let srvOut = ''; srv.stdout.on('data', d => srvOut += d); srv.stderr.on('data', d => srvOut += d);
 await new Promise(r => setTimeout(r, 900));
 
@@ -191,6 +191,22 @@ try {
   r = await api('PUT', '/api/users/' + gid, { name: '<b>x</b>' }); ok(r.status === 400, 'rename rejects bad user names');
   r = await api('PUT', '/api/settings', { mcp: { key: '' } }); ok(r.body.settings.mcp.key && r.body.settings.mcp.key.length > 10, 'MCP key can never be empty');
   r = await (await fetch(BASE + '/api/v1/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) })).status; ok(r === 401, 'MCP refuses an empty key');
+
+  console.log('update check');
+  const gh = http.createServer((req, res) => {
+    const auth = req.headers.authorization === 'Bearer ghp_test';
+    if (!auth) { res.writeHead(404); return res.end('{"message":"Not Found"}'); }
+    if (req.url.endsWith('/releases/latest')) { res.writeHead(404); return res.end('{"message":"Not Found"}'); }
+    if (req.url.endsWith('/contents/package.json')) { res.writeHead(200); return res.end(JSON.stringify({ name: 'x', version: '9.0.0' })); }
+    if (req.url.endsWith('/contents/CHANGELOG.md')) { res.writeHead(200); return res.end('# 更新记录\n\n## 9.0.0\n\n- 新功能 A\n\n## 2.1.0\n\n- 旧的\n'); }
+    res.writeHead(404); res.end('{}');
+  }); await new Promise(r => gh.listen(18204, r));
+  await api('PUT', '/api/settings', { update: { repo: 'me/ha-deck', token: '' } });
+  r = await api('GET', '/api/update'); ok(!r.body.latest && /访问令牌/.test(r.body.message), 'private repo without token explains what to do', JSON.stringify(r.body));
+  await api('PUT', '/api/settings', { update: { token: 'ghp_test' } });
+  r = await api('GET', '/api/settings'); ok(r.body.settings.update.token === '__SET__', 'update token is masked');
+  r = await api('GET', '/api/update'); ok(r.body.latest === '9.0.0' && r.body.newer === true && /新功能 A/.test(r.body.notes) && !/旧的/.test(r.body.notes), 'update check reads version and notes from a private repo', JSON.stringify(r.body));
+  gh.close();
 
   console.log('backup');
   const bk = await fetch(BASE + '/api/backup', { headers: { Cookie: cookie } }); const bkj = await bk.json();

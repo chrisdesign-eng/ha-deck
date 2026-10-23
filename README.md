@@ -1,6 +1,6 @@
 # 寓控中枢 HomeDeck 服务端
 
-版本：**2.1.2** · Node.js 20+ · Docker / 本地运行
+版本：**2.1.3** · Node.js 20+ · Docker / 本地运行
 
 给 Home Assistant 用的全屋控制面板：3D 户型、设备卡片、天气与空气、摄像头监控墙、门铃、智能管家、地震预警。适配电脑、iPad 和 iPhone，支持简体中文、繁體中文和 English。有两种用法：
 
@@ -196,13 +196,40 @@ node server.js unblock all                      # 解除所有封禁
 
 ## 升级
 
+项目是用 `git clone` 下载的话，在项目目录里运行：
+
 ```bash
-cd ha-deck-server
-# 用新版本的文件覆盖（或 git pull）
+./update.sh
+```
+
+它会检查 GitHub 上有没有新代码，有的话先把 `data` 目录备份到 `backups/`（保留最近 5 份），再拉取代码、重新构建并确认服务正常启动。没有新代码时什么都不做。
+
+| 命令 | 作用 |
+|---|---|
+| `./update.sh --check` | 只看有没有新版本和改了什么 |
+| `./update.sh --force` | 没有新代码也重新构建 |
+| `./update.sh --cron` | 每天凌晨 4:00 自动更新，日志在 `update.log` |
+| `./update.sh --uncron` | 取消自动更新 |
+
+私有仓库需要服务器记住 GitHub 访问令牌：先运行 `git config --global credential.helper store`，再手动 `git pull` 一次，用户名填 GitHub 用户名，密码填令牌。
+
+国内服务器拉不到 Docker 镜像时，在项目目录建一个 `.env` 文件，`docker compose` 会自动读取：
+
+```
+NODE_IMAGE=docker.m.daocloud.io/library/node:22-alpine
+NPM_REGISTRY=https://registry.npmmirror.com
+```
+
+面板的「系统设置 → 帮助与更新」可以检查新版本并显示更新内容。私有仓库在那里填上 GitHub 仓库名和访问令牌（只给这个仓库的 Contents 只读权限）。仓库没有发布 Release 时，按 `package.json` 里的版本号和 `CHANGELOG.md` 判断。
+
+不想用脚本时手动更新：
+
+```bash
+git pull
 docker compose up -d --build
 ```
 
-`data` 目录不受影响。升级前建议先下载一份完整备份。
+`data` 目录不受影响。
 
 ## 安全说明
 

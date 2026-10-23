@@ -27,7 +27,7 @@ import { Bots } from './lib/bots.js';
 import { EEW } from './lib/eew.js';
 import { Doorbell } from './lib/doorbell.js';
 
-const VERSION = '2.1.2';
+const VERSION = '2.1.3';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8099);
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
@@ -312,17 +312,36 @@ route('POST', '/api/restore', { auth: 'admin', limit: 600 * 1024 * 1024 }, ({ re
   send(res, 200, { ok: true });
 });
 
-// update check against the GitHub repository set in 系统设置
+// update check against the GitHub repository set in 系统设置.
+// Uses the latest release when there is one, otherwise the version in package.json on the default branch,
+// so a private repository works with an access token and without publishing releases.
+const newerThan = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+function changelogSection(md, ver) {
+  const parts = String(md || '').split(/^## /m).slice(1);
+  const hit = parts.find(p => p.split('\n')[0].trim().replace(/^v/, '') === ver) || parts[0] || '';
+  return hit.split('\n').slice(1).join('\n').trim().slice(0, 3000);
+}
 route('GET', '/api/update', { auth: 'admin' }, async ({ res }) => {
-  const repo = settings.get().update.repo;
+  const { repo, token } = settings.get().update;
   if (!repo) return send(res, 200, { current: VERSION, latest: null, message: '没有设置发布仓库' });
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return send(res, 200, { current: VERSION, latest: null, message: '仓库名格式不对，应该像 yourname/ha-deck' });
+  const gh = (p, accept = 'application/vnd.github+json') => fetchX(`${process.env.GITHUB_API || 'https://api.github.com'}/repos/${repo}${p}`, { headers: { Accept: accept, 'User-Agent': 'ha-deck', 'X-GitHub-Api-Version': '2022-11-28', ...(token ? { Authorization: 'Bearer ' + token } : {}) } }, settings.get().ai.useProxy);
+  const why = r => r.status === 401 ? '访问令牌无效或已过期' : r.status === 403 ? 'GitHub 拒绝了请求（令牌权限不够，或检查太频繁，稍后再试）' : r.status === 404 ? (token ? '找不到仓库，检查仓库名和令牌能访问的仓库' : '找不到仓库。私有仓库需要填写访问令牌') : 'GitHub 返回 ' + r.status;
   try {
-    const r = await fetchX(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'ha-deck' } }, settings.get().ai.useProxy);
-    const d = await r.json(); if (!r.ok) throw new Error(d.message || r.status);
-    const latest = String(d.tag_name || '').replace(/^v/, '');
-    const cur = VERSION.split('.').map(Number), nxt = latest.split('.').map(Number);
-    let newer = false; for (let i = 0; i < 3; i++) { if ((nxt[i] || 0) !== (cur[i] || 0)) { newer = (nxt[i] || 0) > (cur[i] || 0); break; } }
-    send(res, 200, { current: VERSION, latest, newer, notes: String(d.body || '').slice(0, 2000), url: d.html_url });
+    let latest, notes = '', url = `https://github.com/${repo}`;
+    const r = await gh('/releases/latest');
+    if (r.ok) {
+      const d = await r.json();
+      latest = String(d.tag_name || '').replace(/^v/, ''); notes = String(d.body || '').slice(0, 3000); url = d.html_url || url;
+    } else if (r.status === 404) {
+      const p = await gh('/contents/package.json', 'application/vnd.github.raw+json');
+      if (!p.ok) throw new Error(why(p));
+      latest = String(JSON.parse(await p.text()).version || '');
+      const c = await gh('/contents/CHANGELOG.md', 'application/vnd.github.raw+json');
+      if (c.ok) notes = changelogSection(await c.text(), latest);
+    } else throw new Error(why(r));
+    if (!latest) throw new Error('仓库里没有找到版本号');
+    send(res, 200, { current: VERSION, latest, newer: newerThan(latest, VERSION), notes, url });
   } catch (e) { send(res, 200, { current: VERSION, latest: null, message: '检查更新失败：' + e.message }); }
 });
 

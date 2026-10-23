@@ -1245,3 +1245,18 @@
 空调 ⇒ AC
 电视 ⇒ TV
 你的HA地址 ⇒ your-HA-address
+GitHub 仓库 ⇒ GitHub repository
+服务端代码所在的仓库，用来检查新版本 ⇒ The repository with the server code, used to check for new versions
+访问令牌 ⇒ Access token
+私有仓库需要，公开仓库留空 ⇒ Needed for private repositories; leave blank for public ones
+在 GitHub「Settings → Developer settings → Fine-grained tokens」创建，只给这个仓库的 Contents 只读权限 ⇒ Create it in GitHub under “Settings → Developer settings → Fine-grained tokens” with read-only Contents access to this repository only
+在服务器上进入项目目录，运行： ⇒ On the server, go to the project folder and run:
+它会先把 data 目录备份到 backups/，再拉取 GitHub 上的新代码并重新构建，有新版本才会更新。想每天凌晨 4 点自动更新，运行一次 ⇒ It backs up the data folder to backups/, pulls the new code from GitHub and rebuilds, only when there is a new version. To update automatically every day at 4 am, run once
+。数据保存在 data 目录里，升级不会丢失。 ⇒ . Data lives in the data folder and survives upgrades.
+有新版本 ⇒ New version
+（当前 ⇒ (current
+更新内容 ⇒ What's new
+在 GitHub 查看 ⇒ View on GitHub
+仓库 ⇒ repository
+在 GitHub「 ⇒ Create it in GitHub under “
+」创建，只给这个仓库的 Contents 只读权限 ⇒ ” with read-only Contents access to this repository only

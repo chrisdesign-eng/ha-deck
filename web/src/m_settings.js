@@ -439,9 +439,11 @@ function stSystem(){
   const ver = SRV.on ? (SRV.status?.version || SRV.version) : null;
   out.push(G('refresh', '帮助与更新', '',
     ROW('当前版本', `<b>面板 ${DECK_VERSION}</b>${ver ? `<span class="st-v">服务端 ${esc(ver)}</span>` : ''}`)
-    + (SRV.on && admin && SRV.settings ? ROW('发布仓库', TXT('srv:update.repo', '例如 yourname/ha-deck'), '把服务端发布到 GitHub 后填写，用来检查新版本')
-      + `<div class="actions"><button class="ghost" type="button" data-update>检查更新</button><span class="note" id="updOut"></span></div>
-      <h4 class="st-sub">升级方法</h4><pre class="codelog st-pre">cd ha-deck-server\ngit pull                      # 或者用新版本文件覆盖\ndocker compose up -d --build</pre><p class="note">数据保存在 data 目录里，升级不会丢失。升级前建议先下载一份完整备份。</p>` : '')
+    + (SRV.on && admin && SRV.settings ? ROW('GitHub 仓库', TXT('srv:update.repo', '例如 yourname/ha-deck'), '服务端代码所在的仓库，用来检查新版本')
+      + ROW('访问令牌', SECRET('srv:update.token', '私有仓库需要，公开仓库留空'), '在 GitHub「Settings → Developer settings → Fine-grained tokens」创建，只给这个仓库的 Contents 只读权限')
+      + `<div class="actions"><button class="ghost" type="button" data-update>检查更新</button><span class="note" id="updOut"></span></div><div id="updNotes"></div>
+      <h4 class="st-sub">升级方法</h4><p class="note">在服务器上进入项目目录，运行：</p><pre class="codelog st-pre">./update.sh</pre>
+      <p class="note">它会先把 data 目录备份到 backups/，再拉取 GitHub 上的新代码并重新构建，有新版本才会更新。想每天凌晨 4 点自动更新，运行一次 <code>./update.sh --cron</code>。数据保存在 data 目录里，升级不会丢失。</p>` : '')
     + (SRV.on ? '' : `<p class="note">单文件版本：用新的 ha-deck.html 替换 HA www 目录里的旧文件即可。</p>`)));
   return out.join('');
 }
@@ -613,7 +615,15 @@ stMain.addEventListener('click', async ev => {
   if (t.hasAttribute('data-ai-test')){ t.disabled = true; t.textContent = '正在测试…'; try { S.aiTest = await api('POST', 'api/settings/test-ai', {}); } catch (e) { S.aiTest = { ok:false, error:e.message }; } renderSettings(); return; }
   if (t.hasAttribute('data-mcp-regen')){ if (d.armed!=='1'){ d.armed = '1'; t.textContent = '确认重新生成'; return; } SRV.settings.mcp.key = Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(36).padStart(2,'0')).join('').slice(0, 24); await saveServerSettings(); await loadServerSettings(); renderSettings(); return; }
   if (t.hasAttribute('data-ha-test')){ const out = $('#haTestOut'); out.textContent = '正在测试…'; const h = SRV.settings.ha; try { const r = await api('POST', 'api/settings/test-ha', { url:h.url, token:h.token, insecure:h.insecure }); out.textContent = r.ok ? `连接成功，HA ${r.version}` : '连接失败：' + r.message; } catch (e) { out.textContent = e.message; } return; }
-  if (t.hasAttribute('data-update')){ const out = $('#updOut'); out.textContent = '正在检查…'; try { const r = await api('GET', 'api/update'); out.textContent = r.latest ? (r.newer ? `有新版本 ${r.latest}` : `已是最新版本（${r.latest}）`) : r.message; } catch (e) { out.textContent = e.message; } return; }
+  if (t.hasAttribute('data-update')){
+    const out = $('#updOut'), notes = $('#updNotes'); out.textContent = '正在检查…'; notes.innerHTML = '';
+    try {
+      const r = await api('GET', 'api/update');
+      out.textContent = r.latest ? (r.newer ? `有新版本 ${r.latest}（当前 ${r.current}）` : `已是最新版本（${r.latest}）`) : r.message;
+      if (r.newer && r.notes) notes.innerHTML = `<h4 class="st-sub">${esc(r.latest)} 更新内容</h4><pre class="codelog st-pre upd-notes">${esc(r.notes)}</pre>${r.url ? `<p class="note"><a href="${esc(r.url)}" target="_blank" rel="noopener">在 GitHub 查看</a></p>` : ''}`;
+    } catch (e) { out.textContent = e.message; }
+    return;
+  }
   if (t.hasAttribute('data-restore')){ $('#restoreFile').click(); return; }
   if (t.hasAttribute('data-logout')){ logout(); return; }
   if (t.closest('[data-uid]')){
