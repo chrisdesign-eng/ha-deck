@@ -12,7 +12,7 @@ body{padding-top:0}
 .tb-pages button{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;font-size:13px;color:var(--mute);white-space:nowrap}
 .tb-pages button[aria-pressed="true"]{background:var(--panel-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .tb-tools{display:flex;gap:2px;align-items:center}
-.tb-btn{position:relative;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:var(--mute);transition:background .2s,color .2s}
+.tb-btn{position:relative;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:var(--mute);transition:background-color var(--motion-150) ease,color var(--motion-150) ease}
 .tb-btn:hover{background:var(--panel-2);color:var(--ink)}
 .tb-btn .dot{position:absolute;top:4px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--crit);color:#fff;font:600 10px/16px var(--f-body);text-align:center}
 #themeBtn{border:0;padding:0;min-height:38px}

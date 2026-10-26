@@ -39,7 +39,7 @@ test('server startup, authentication, permissions and persistence', async t => {
   });
   await start();
   await t.test('health and page are served', async () => {
-    assert.deepEqual(await (await request('/api/health')).json(), { ok: true, version: '2.1.4' });
+    assert.deepEqual(await (await request('/api/health')).json(), { ok: true, version: '2.1.5' });
     assert.equal((await request('/')).status, 200);
     assert.equal((await request('/vendor/three.min.js')).status, 200);
   });
