@@ -53,7 +53,7 @@ h1,h2,h3,h4{font-weight:600;line-height:var(--lh-tight)}
 .room-h h2{font-family:var(--f-body);font-weight:600;font-size:var(--t-h2)}
 .env{font-size:var(--t-2)}
 .env b{font-family:var(--f-display);font-weight:500}
-.plan-h h2{font-family:var(--f-body);font-weight:600}
+.plan-h h1{font-family:var(--f-body);font-weight:600}
 .brand{font-weight:600}
 
 /* ---------- device cards: lit when on, outlined when off ---------- */
@@ -192,3 +192,111 @@ input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;b
 :root[data-mode="day"] .card.climate:not(.on),:root[data-mode="day"] .card.wh:not(.on),:root[data-mode="day"] .card.media.paused,
 :root[data-mode="day"] .card.vac:not(.on):not(.alert),:root[data-mode="day"] .card.humid:not(.on){background-color:transparent}
 @media (min-width:1024px){ :root[data-mode="day"] .side > .widget{background:none} }
+
+/* ---------------- 2.1.8: taste pass (app-screen rules, .ux-profile wins) ----------------
+   Flat grounds and fills; the only colour effect left is the profile's state glow on devices that are on.
+   Icons stand on their own (no tinted squares); a row of cards shares one bottom edge. */
+:root{--shade-a:#2a3235; --shade-b:#2a3235}
+:root[data-mode="day"]{--shade-a:#c3cdc9; --shade-b:#c3cdc9}
+/* ground: flat. The weather-linked background (a display setting) still draws on top of it */
+.bgfx{display:none}
+.stage{background:var(--stage-a)}
+.stage.editing{background-color:var(--stage-a);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+/* the page title: the plan's name is the screen's h1, one step above the room headings */
+.plan-h h1{font-size:var(--t-h1);letter-spacing:0}
+@media (max-width:699px){ .plan-h h1{font-size:var(--t-h2)} }
+
+/* icons: plain, grey when off, the device's own colour when on */
+.card .ic,.sens .ic{width:24px;height:24px;border-radius:0;background:none!important;box-shadow:none!important}
+.card .ic svg{width:22px;height:22px}
+.card.light.on .ic{color:rgb(var(--g))}
+.scene .ic,.side .scene .ic{width:24px;height:24px;border-radius:0;background:none;color:var(--amber)}
+.tab .ti,.side .tab .ti{width:24px;height:24px;border:0;border-radius:0;background:none!important}
+.tab[aria-pressed="true"] .ti{color:var(--ice)}
+
+/* lit cards: a flat tint of the device's own colour plus the state glow (.ux-profile exception) */
+.card.light.on{background:color-mix(in srgb,rgb(var(--g)) calc((4 + 8*var(--l)) * 1%),var(--panel))}
+.card.on .st{color:#a9b4ae}
+:root[data-mode="day"] .card.on .st{color:var(--mute)}
+.card.switch.on,.card.fan.on{background:color-mix(in srgb,var(--ok) 7%,var(--panel))}
+.card.climate.on{background:color-mix(in srgb,var(--mc) 7%,var(--panel))}
+:root[data-mode="day"] .card.light.on{background:color-mix(in srgb,rgb(var(--g)) calc((8 + 14*var(--l)) * 1%),#fbfcfb)}
+:root[data-mode="day"] .card.switch.on,:root[data-mode="day"] .card.fan.on{background:color-mix(in srgb,var(--ok) 8%,#fbfcfb)}
+:root[data-mode="day"] .card.climate.on{background:color-mix(in srgb,var(--mc) 8%,#fbfcfb)}
+
+/* one bottom edge per row: cards stretch to the row, the controls sit at the foot and the
+   name sits right above them, the way a tile reads on a wall tablet */
+.grid{align-items:stretch}
+.card > .top{flex:1 0 auto}
+.card.light .top,.card.switch .top,.card.fan .top,.card.humid .top{align-content:space-between}
+/* the water heater lies on its side: tank and temperature left, modes right, so it sits in a row of tiles */
+@media (min-width:700px){
+  .card.wh{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:16px;align-items:end}
+  .card.wh > .top{grid-column:1/-1;align-self:start}
+  .card.wh .chips{display:grid;grid-template-columns:repeat(2,auto);align-self:end}
+}
+
+/* media: a flat record instead of the rainbow sleeve */
+.art{background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+.art::after{inset:38%;background:var(--void);box-shadow:inset 0 0 0 1px var(--line-2)}
+.paused .art{filter:none}
+/* cover: flat sky and a flat blind */
+.window{background:color-mix(in srgb,var(--ice) 12%,transparent)}
+.window .shade{background:var(--shade-a);box-shadow:inset 0 -3px 0 var(--line-2)}
+/* a fired scene confirms with a ring, not a halo */
+.scene.fired{box-shadow:0 0 0 1px var(--amber)}
+
+/* the plan answers "what is on, where" and leaves the first room in view on a 900px screen */
+@media (min-width:1024px){
+  .stage{height:clamp(360px,48vh,620px)}
+  .banner{padding:8px 8px 8px 14px}
+  .banner button{padding:8px 14px}
+}
+/* iPad portrait: the console widgets wrap into a grid instead of a row that runs off the screen */
+@media (min-width:700px) and (max-width:1023px){
+  .side{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;scroll-snap-type:none;margin-inline:0;padding-inline:0}
+  .side > *{min-width:0}
+  .side > :last-child:nth-child(odd){grid-column:1/-1}
+}
+
+/* buttons on the plan sit on a flat stage: a ring, no drop shadow */
+.sbtn{box-shadow:none}
+/* camera: the picture fills a card as tall as the tiles beside it; the full view opens on tap */
+.camcard{padding:8px}
+.camcard .cam.big{aspect-ratio:auto;height:100%;min-height:150px}
+@media (max-width:699px){ .camcard .cam.big{aspect-ratio:16/9;height:auto;min-height:0} }
+/* lock reads like the other tiles: icon at the top, name and what a tap does at the foot */
+.card.lock{justify-content:space-between}
+.card.lock > .top{flex:0 0 auto;flex-wrap:wrap;row-gap:10px}
+.card.lock .meta{flex-basis:100%}
+.card.lock > .top{flex:1 0 auto;align-content:space-between}
+/* water heater: a shorter tank so the card stays near tile height */
+@media (min-width:700px){ .card.wh .tank{height:76px} .card.wh .wh-t{font-size:var(--t-h1)} }
+.camcard .cam.big img{position:absolute;inset:0}
+/* empty slots (scenes and rooms live in the console on wide screens) take no gap */
+#slotScenes:empty,#slotNav:empty{display:none}
+
+/* glass removed everywhere (.ux-profile ban list, the 2.1.6 remediation note): solid fills, clear 1px edges */
+.topbar{background:var(--void);-webkit-backdrop-filter:none;backdrop-filter:none}
+.w,.deck{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-mode="day"] .w,:root[data-mode="day"] .deck{background:#fbfcfb}
+.nav{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (max-width:1023px){ .nav{background:var(--void)} }
+.dock .card,.drawer,.auth-card{-webkit-backdrop-filter:none;backdrop-filter:none}
+.scrim{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(4,6,8,.66)}
+:root[data-mode="day"] .scrim{background:rgba(24,32,30,.42)}
+.deck::after{display:none}
+/* flat grounds for the login page, settings rail and the quake alarm */
+.auth{background:var(--void)}
+.auth-card{box-shadow:none}
+.logo{background:var(--ice)}
+.st-nav{background:var(--panel)}
+.eew{background:#3d0711} .eew.test{background:#3b2306}
+/* contrast (ux-audit, AA): readings and lit-card text clear 4.5:1; lit icons clear 3:1 in day mode too */
+.ro .s{color:var(--mute)}
+.card.on .val{color:#a9b4ae}
+:root[data-mode="day"] .card.on .st,:root[data-mode="day"] .card.on .val{color:#4a5652}
+:root[data-mode="day"] .card.light.on .ic{color:color-mix(in srgb,rgb(var(--g)) 45%,var(--ink))}
+:root[data-mode="day"] .card.climate.on .ic{color:color-mix(in srgb,var(--mc) 50%,var(--ink))!important}
+:root[data-mode="day"] .card.climate .chip[aria-pressed="true"]{color:#0d1412}
+@media (min-width:1024px){ :root[data-mode="day"] .side > .w{background:none} }

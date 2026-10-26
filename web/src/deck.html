@@ -311,7 +311,7 @@ textarea.code.sm{min-height:96px}
 .redit .rn{font-size:calc(14px * var(--inv))}
 .redit .rh{width:calc(24px * var(--inv));height:calc(24px * var(--inv));right:calc(-12px * var(--inv));bottom:calc(-12px * var(--inv))}
 .plan-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.plan-h h2{margin:0 8px 0 0;font-family:var(--f-display);font-weight:600;font-size:var(--t-h2);letter-spacing:.04em}
+.plan-h h1{margin:0 8px 0 0;font-family:var(--f-display);font-weight:600;font-size:var(--t-h2);letter-spacing:.04em}
 .plan-h .crumb{font-size:var(--t-2);color:var(--mute)}
 .stage{position:relative;height:clamp(380px,58vh,680px);border-radius:22px;overflow:hidden;border:1px solid var(--line);
   background:radial-gradient(120% 95% at 50% 8%,var(--stage-a),var(--stage-b));perspective:1900px;perspective-origin:50% 30%;
@@ -509,7 +509,7 @@ textarea.code.sm{min-height:96px}
   .window{height:84px}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .stage{height:340px;border-radius:18px}
-  .plan-h h2{font-size:var(--t-h3)}
+  .plan-h h1{font-size:var(--t-h3)}
   .stage-hint{display:none}
   .sbtn{padding:6px 10px}
   .dock{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:16;max-height:62vh;overflow:visible}
@@ -572,7 +572,7 @@ textarea.code.sm{min-height:96px}
     <button class="primary" type="button" data-open-settings>连接 Home Assistant</button>
   </div>
   <section class="planwrap" id="planwrap">
-    <div class="plan-h"><h2 id="planCrumb">全屋</h2><div class="floorbar" id="floorBar" hidden></div></div>
+    <div class="plan-h"><h1 id="planCrumb">全屋</h1><div class="floorbar" id="floorBar" hidden></div></div>
     <div class="editbar" id="editbar" hidden>
       <div class="eb-row"><span class="eb-l">户型来源</span>
         <button class="ghost" type="button" id="pModel" data-src="model">导入 3D 模型</button>
@@ -858,7 +858,7 @@ function card(e){
     const playing = e.state==='playing', off = ['off','standby','idle'].includes(e.state);
     const v = Math.round((a.volume_level ?? 0)*100);
     return `<article class="card media wide${playing?'':' paused'}${un}" data-id="${id}">
-      <div class="top"><div class="ic" style="${playing?'color:var(--ice);background:color-mix(in srgb,var(--ice) 14%,transparent)':''}">${ico(typeIcon(e))}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+      <div class="top"><div class="ic" style="${playing?'color:var(--ice)':''}">${ico(typeIcon(e))}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
       <div class="now"><div class="art" aria-hidden="true"></div><div style="min-width:0"><div class="ttl">${esc(a.media_title || (off?'未在播放':'—'))}</div><div class="st">${esc(a.media_artist || a.app_name || '')}</div></div></div>
       <div class="transport">
         <button class="tp" type="button" data-act="media_previous_track" aria-label="上一个">${ico('prev',16)}</button>
