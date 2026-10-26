@@ -1,6 +1,6 @@
 /* ---------------- extra device cards: water heater gauge, cameras ---------------- */
 CONTROL.push('water_heater', 'camera');
-Object.assign(order, { water_heater:1.5, camera:2.5 });
+Object.assign(order, { water_heater:2, camera:3 });
 const WH_MODE = { eco:'节能', electric:'电加热', performance:'高性能', high_demand:'大水量', heat_pump:'热泵', gas:'燃气', off:'关闭' };
 function cardExtra(e){
   const d = dom(e.entity_id), a = e.attributes, id = esc(e.entity_id), nm = esc(name(e)), un = UNAVAIL.has(e.state) ? ' unavail' : '';

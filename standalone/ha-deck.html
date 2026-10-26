@@ -14,16 +14,16 @@
 <title>寓控中枢</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@300;400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
 /* Layout: control-room deck — clock + live readouts on top, room chips, then per-room device grids. Light cards glow in the bulb's real color. */
 :root{
   --void:#080c19; --panel:#0f1629; --panel-2:#16203b; --line:rgba(140,170,255,.13); --line-2:rgba(140,170,255,.24);
   --ink:#e7ecff; --mute:#8592ba; --dim:#56628a;
   --amber:#ffb24a; --ice:#5fd4ff; --heat:#ff8a5c; --ok:#4be3a0; --crit:#ff5470;
-  --f-display:"Chakra Petch","Noto Sans SC",system-ui,sans-serif;
+  --f-display:"Saira Semi Condensed","Noto Sans SC",system-ui,sans-serif;
   --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  --f-mono:"Chakra Petch","Noto Sans SC",system-ui,sans-serif; /* numerals and readings */
+  --f-mono:"Saira Semi Condensed","Noto Sans SC",system-ui,sans-serif; /* numerals and readings */
   --r:16px;
   /* night palette is the default; day palette below. JS sets data-mode from HA sun.sun or the clock */
   --fx1:rgba(95,212,255,.10); --fx2:rgba(255,178,74,.07); --gridline:transparent;
@@ -130,7 +130,7 @@ svg{display:block}
 .tab .tn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab .n{font-family:var(--f-mono);font-size:11px;color:var(--dim)}
 .tab[aria-pressed="true"]{color:var(--ink);background:var(--panel-2)}
-.tab[aria-pressed="true"] .ti{color:var(--ice);border-color:rgba(95,212,255,.4);background:rgba(95,212,255,.1)}
+.tab[aria-pressed="true"] .ti{color:var(--ice);border-color:color-mix(in srgb,var(--ice) 40%,transparent);background:color-mix(in srgb,var(--ice) 10%,transparent)}
 @media (hover:hover){
   .tab:hover{color:var(--ink)}
   .scene:hover{border-color:var(--line-2);background:var(--panel-2)}
@@ -152,7 +152,7 @@ svg{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));grid-auto-flow:row dense;gap:12px}
 .card{position:relative;min-width:0;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:12px;
   transition:border-color .25s,box-shadow .35s,background .35s,transform .15s;overflow:hidden}
-.card.wide{grid-column:span 2;grid-row:span 2}
+.card.wide{grid-column:span 2}
 :root[data-mode="day"] .card,:root[data-mode="day"] .scene{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 6px 22px -12px var(--plan-shadow)}
 .card .top{display:flex;align-items:flex-start;gap:10px}
 .card .ic{flex:0 0 auto;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--panel-2);color:var(--mute);transition:all .3s}
@@ -1061,6 +1061,133 @@ body{padding-top:0}
 .cw-grid{width:min(100%,calc((100dvh - 210px) * 16 / 9 + 12px));margin-inline:auto}
 .cw-grid:fullscreen{width:100%}
 .sh-it a.mini{color:var(--ink)}
+
+/* ==== theme ==== */
+
+/* ---------------- look: 灯火 ----------------
+   The panel stays quiet; colour appears only where something in the home is actually on.
+   Off devices recede to outlines, on devices fill and glow in their own colour (bulb colour,
+   climate mode, running appliance). Neutrals are graphite with a celadon (青瓷) accent for
+   interaction; tungsten amber is kept for light and scenes. */
+:root{
+  --void:#101416; --panel:#171d20; --panel-2:#1f272b; --line:rgba(205,225,215,.09); --line-2:rgba(205,225,215,.18);
+  --ink:#e9eee9; --mute:#8d9993; --dim:#5f6b66;
+  --amber:#ffbe5c; --ice:#86cfb8; --heat:#ff8f6b; --ok:#74d99d; --crit:#ff6070;
+  --fx1:rgba(134,207,184,.06); --fx2:rgba(255,190,92,.05);
+  --deck-a:rgba(23,29,32,.9); --deck-b:rgba(23,29,32,.9);
+  --sw-on:var(--ice); --knob-on:#101416; --track:rgba(205,225,215,.14);
+  --navbg:rgba(16,20,22,.86); --navbg2:rgba(16,20,22,.94); --on-accent:#0d1412;
+  --hs-bg:rgba(23,29,32,.94); --hs-ink:#e9eee9; --hs-ring:rgba(205,225,215,.22);
+  --stage-a:#182024; --stage-b:#0b0f11;
+  --r:14px;
+}
+:root[data-mode="day"]{
+  --void:#e7ebe9; --panel:rgba(255,255,255,.86); --panel-2:#f3f6f4; --line:rgba(30,50,44,.10); --line-2:rgba(30,50,44,.18);
+  --ink:#18201e; --mute:#5c6964; --dim:#76827d;
+  --amber:#b8720e; --ice:#2a8a74; --heat:#d25c34; --ok:#1d9a5c; --crit:#d23a4c;
+  --fx1:rgba(255,255,255,.9); --fx2:rgba(134,207,184,.22);
+  --deck-a:rgba(255,255,255,.7); --deck-b:rgba(255,255,255,.7);
+  --sw-on:var(--ice); --knob-on:#ffffff; --track:rgba(30,50,44,.14);
+  --navbg:rgba(231,235,233,.86); --navbg2:rgba(240,243,241,.94); --on-accent:#ffffff;
+  --hs-bg:rgba(255,255,255,.96); --hs-ink:#18201e; --hs-ring:rgba(30,50,44,.14);
+  --stage-a:#f3f6f4; --stage-b:#cfdad5;
+}
+
+/* ---------- type: condensed appliance numerals, plain Chinese text ---------- */
+.clock{font-weight:300;letter-spacing:-.01em}
+.clock .sec{font-weight:400}
+.ro .v,.wx-t,.dial .t{font-weight:400}
+.room-h{border-bottom:0;padding-bottom:0;gap:10px 18px}
+.room-h h2{font-family:var(--f-body);font-weight:700;font-size:22px;letter-spacing:.02em}
+.env{font-size:13.5px}
+.plan-h h2{font-family:var(--f-body);font-weight:700;letter-spacing:.02em}
+
+/* ---------- device cards: lit when on, outlined when off ---------- */
+.grid{gap:10px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+@media (min-width:1600px){ .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))} }
+@media (max-width:1023px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:699px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.card{border-color:var(--line);box-shadow:none}
+.card .ic{border-radius:12px}
+.card .nm{font-size:14.5px}
+/* tiles: icon and switch on top, the name gets the full width underneath */
+.card.light .top,.card.switch .top,.card.fan .top{flex-wrap:wrap;row-gap:10px}
+.card.light .meta,.card.switch .meta,.card.fan .meta{order:3;flex-basis:100%}
+.card.light .sw,.card.switch .sw,.card.fan .sw{margin-left:auto}
+.card.light:not(.on),.card.switch:not(.on),.card.fan:not(.on),.card.climate:not(.on),.card.wh:not(.on),.card.media.paused{
+  background:transparent;border-color:var(--line-2)}
+:root[data-mode="day"] .card.light:not(.on),:root[data-mode="day"] .card.switch:not(.on),:root[data-mode="day"] .card.fan:not(.on),
+:root[data-mode="day"] .card.climate:not(.on),:root[data-mode="day"] .card.wh:not(.on),:root[data-mode="day"] .card.media.paused{
+  background:rgba(255,255,255,.28);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.card.light:not(.on) .ic,.card.switch:not(.on) .ic,.card.fan:not(.on) .ic,.card.climate:not(.on) .ic,.card.wh:not(.on) .ic{
+  background:transparent;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--dim)}
+.card.light:not(.on) .nm,.card.switch:not(.on) .nm,.card.fan:not(.on) .nm,.card.climate:not(.on) .nm,.card.wh:not(.on) .nm{color:var(--mute)}
+/* on: filled, and the light's own colour carries further */
+.card.light.on{border-color:rgba(var(--g),calc(.3 + .45*var(--l)));
+  background:radial-gradient(120% 90% at 0% 0%,rgba(var(--g),calc(.10 + .22*var(--l))),transparent 72%),var(--panel);
+  box-shadow:0 10px 30px -18px rgba(var(--g),calc(.5*var(--l)*var(--glow-k)))}
+.card.switch.on,.card.fan.on{border-color:color-mix(in srgb,var(--ok) 40%,transparent);
+  background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--ok) 12%,transparent),transparent 72%),var(--panel)}
+.card.switch.on .ic,.card.fan.on .ic{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.card.climate.on{box-shadow:0 12px 34px -20px var(--mc)}
+.card.media{justify-content:space-between}
+.card.media:not(.paused){border-color:color-mix(in srgb,var(--ice) 35%,transparent)}
+/* switches: the knob sits on the accent when on */
+.sw{background:transparent;border-color:var(--line-2)}
+.on .sw{border-color:transparent}
+/* sliders: thinner track, quiet thumb */
+input[type=range]::-webkit-slider-runnable-track{height:4px}
+input[type=range]::-moz-range-track{height:4px}
+input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line-2),0 2px 6px rgba(0,0,0,.25)}
+.chip{border-radius:99px;padding:5px 11px}
+.step{border-radius:50%}
+.btn{border-radius:99px}
+
+/* ---------- console: one continuous rail instead of stacked boxes ---------- */
+@media (min-width:1024px){
+  .side{gap:0}
+  .side > .w,.side > .widget{background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+    padding:18px 2px;border-bottom:1px solid var(--line)}
+  .side > .w:first-child,.side > .widget:first-child{padding-top:4px}
+  .side > .w:last-child,.side > .widget:last-child{border-bottom:0}
+  .side > .w-clock .clock{font-size:clamp(56px,5vw,76px)}
+  .side > .w-overview{padding:18px 0}
+  .side .readouts{background:none;border:0;border-radius:0;gap:14px 18px}
+  .side .ro{background:none;padding:0}
+  .side .ro .v{font-size:28px}
+  .side > .widget .w-h,.side > .widget h3{margin-bottom:8px}
+  .side #scenes{gap:8px}
+  .side .scene{background:transparent;border-color:var(--line-2);border-radius:99px;padding:8px 14px 8px 8px}
+  .side .scene .ic{width:28px;height:28px;border-radius:50%}
+  .side .nav{gap:2px}
+  .side .tab{border-radius:10px;padding:8px 10px}
+  .side .tab .ti{background:transparent}
+}
+.scene .ic{background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.scene.fired{box-shadow:0 0 0 1px var(--amber),0 0 24px color-mix(in srgb,var(--amber) 30%,transparent)}
+
+/* ---------- demo notice: one quiet line, not a box ---------- */
+.banner{border:0;border-left:3px solid var(--amber);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--amber) 7%,transparent);padding:10px 14px}
+
+/* ---------- floor plan frame ---------- */
+.stage{border-color:var(--line)}
+
+/* ---------- iPhone: clock and readings as one compact header ---------- */
+@media (max-width:699px){
+  .side{flex-direction:column;overflow:visible;scroll-snap-type:none;gap:12px;margin-inline:0;padding-inline:0}
+  .side > *{flex:0 0 auto!important;width:100%}
+  .side > .w-clock{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 2px 0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .side > .w-clock .clock{font-size:46px}
+  .side > .w-clock .date{margin:0;text-align:right}
+  .side > .w-overview .readouts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .side > .w-overview .ro{padding:10px}
+  .side > .w-overview .ro .v{font-size:19px}
+  .side > .w-overview .ro .s{display:none}
+  .banner{font-size:13px;gap:10px}
+  .banner button{padding:7px 12px}
+  .room-h h2{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){ .card{transition:none} }
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -7012,7 +7139,7 @@ function card(e){
     const playing = e.state==='playing', off = ['off','standby','idle'].includes(e.state);
     const v = Math.round((a.volume_level ?? 0)*100);
     return `<article class="card media wide${playing?'':' paused'}${un}" data-id="${id}">
-      <div class="top"><div class="ic" style="${playing?'color:var(--ice);background:rgba(95,212,255,.14)':''}">${ico('tv')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+      <div class="top"><div class="ic" style="${playing?'color:var(--ice);background:color-mix(in srgb,var(--ice) 14%,transparent)':''}">${ico('tv')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
       <div class="now"><div class="art" aria-hidden="true"></div><div style="min-width:0"><div class="ttl">${esc(a.media_title || (off?'未在播放':'—'))}</div><div class="st">${esc(a.media_artist || a.app_name || '')}</div></div></div>
       <div class="transport">
         <button class="tp" type="button" data-act="media_previous_track" aria-label="上一个">${ico('prev',16)}</button>
@@ -7043,7 +7170,7 @@ function stateText(e){
   const m = { on:'开启', off:'关闭', locked:'已上锁', unlocked:'未上锁', locking:'上锁中', unlocking:'开锁中', jammed:'卡住', playing:'播放中', paused:'已暂停', idle:'待机', standby:'待机', unavailable:'离线', unknown:'未知' };
   return m[e.state] || e.state;
 }
-const order = { light:0, climate:1, media_player:2, cover:3, fan:4, switch:5, input_boolean:5, lock:6, binary_sensor:7, sensor:8 };
+const order = { climate:0, media_player:1, cover:4, light:5, fan:6, switch:6, input_boolean:6, lock:7, binary_sensor:9, sensor:10 };   // wide panels share the first row, then tiles, readings last
 
 /* ---------------- render ---------------- */
 const roomLabel = k => (S.cfg && S.cfg.roomNames[k]) || (k==='_none' ? '其他设备' : S.areaNames[k] || k);
@@ -8410,7 +8537,7 @@ $('#themeBtn').addEventListener('click', () => {
 /* ---------------- server mode (寓控服务端) ----------------
    When the page is served by ha-deck-server, it logs in with an account, talks to HA through the
    server's relay (the HA token stays on the server) and stores everything on the server. */
-const DECK_VERSION = '2.1.3';
+const DECK_VERSION = '2.1.4';
 const SRV = { on:false, user:null, version:'', deck:null, models:null, status:null };
 const isAdmin = () => !SRV.on || SRV.user?.role === 'admin';
 
@@ -10035,7 +10162,7 @@ Object.assign(window.__deck, { deck, saveCfg, refreshWidgets(){ WN = {}; applyCo
 
 /* ---------------- extra device cards: water heater gauge, cameras ---------------- */
 CONTROL.push('water_heater', 'camera');
-Object.assign(order, { water_heater:1.5, camera:2.5 });
+Object.assign(order, { water_heater:2, camera:3 });
 const WH_MODE = { eco:'节能', electric:'电加热', performance:'高性能', high_demand:'大水量', heat_pump:'热泵', gas:'燃气', off:'关闭' };
 function cardExtra(e){
   const d = dom(e.entity_id), a = e.attributes, id = esc(e.entity_id), nm = esc(name(e)), un = UNAVAIL.has(e.state) ? ' unavail' : '';
@@ -10411,7 +10538,7 @@ function saverTick(d){
 /* ---------------- 繁體中文 ----------------
    The maps below are generated at build time with OpenCC (简→繁) from the characters and
    phrases this page actually uses. Text from Home Assistant is converted character by character. */
-const S2T_CHARS = {"枢": "樞", "页": "頁", "进": "進", "换": "換", "设": "設", "当": "當", "显": "顯", "数": "數", "据": "據", "拟": "擬", "连": "連", "户": "戶", "来": "來", "导": "導", "图": "圖", "简": "簡", "从": "從", "载": "載", "动": "動", "识": "識", "别": "別", "轴": "軸", "备": "備", "隐": "隱", "间": "間", "复": "復", "视": "視", "编": "編", "辑": "輯", "转": "轉", "点": "點", "开": "開", "关": "關", "长": "長", "详": "詳", "录": "錄", "码": "碼", "输": "輸", "后": "後", "里": "裡", "写": "寫", "访": "訪", "问": "問", "个": "個", "资": "資", "签": "籤", "证": "證", "书": "書", "类": "類", "闭": "閉", "厅": "廳", "灯": "燈", "调": "調", "执": "執", "观": "觀", "现": "現", "说": "說", "么": "麼", "对": "對", "语": "語", "发": "發", "卧": "臥", "厨": "廚", "办": "辦", "门": "門", "卫": "衛", "阳": "陽", "台": "臺", "园": "園", "围": "圍", "带": "帶", "电": "電", "帘": "簾", "温": "溫", "湿": "溼", "顶": "頂", "头": "頭", "气": "氣", "净": "淨", "壶": "壺", "机": "機", "护": "護", "锁": "鎖", "体": "體", "离": "離", "热": "熱", "风": "風", "云": "雲", "阴": "陰", "雾": "霧", "异": "異", "标": "標", "暂": "暫", "确": "確", "认": "認", "击": "擊", "触": "觸", "无": "無", "启": "啟", "线": "線", "这": "這", "还": "還", "没": "沒", "区": "區", "检": "檢", "权": "權", "传": "傳", "内": "內", "运": "運", "实": "實", "时": "時", "败": "敗", "际": "際", "节": "節", "场": "場", "请": "請", "浏": "瀏", "览": "覽", "许": "許", "过": "過", "绝": "絕", "创": "創", "读": "讀", "错": "錯", "误": "誤", "务": "務", "统": "統", "联": "聯", "员": "員", "预": "預", "会": "會", "拦": "攔", "脚": "腳", "组": "組", "义": "義", "环": "環", "着": "著", "颜": "顏", "边": "邊", "钟": "鍾", "墙": "牆", "远": "遠", "弹": "彈", "丝": "絲", "记": "記", "画": "畫", "键": "鍵", "盏": "盞", "状": "狀", "态": "態", "称": "稱", "变": "變", "监": "監", "听": "聽", "绘": "繪", "帧": "幀", "适": "適", "盖": "蓋", "挡": "擋", "层": "層", "应": "應", "仅": "僅", "张": "張", "儿": "兒", "处": "處", "双": "雙", "滚": "滾", "轮": "輪", "缩": "縮", "并": "並", "摆": "擺", "决": "決", "镜": "鏡", "准": "準", "让": "讓", "虚": "虛", "圆": "圓", "范": "範", "选": "選", "择": "擇", "试": "試", "齐": "齊", "删": "刪", "库": "庫", "网": "網", "络": "絡", "样": "樣", "为": "為", "单": "單", "软": "軟", "减": "減", "压": "壓", "贴": "貼", "储": "儲", "随": "隨", "账": "賬", "号": "號", "给": "給", "两": "兩", "钮": "鈕", "获": "獲", "铃": "鈴", "与": "與", "楼": "樓", "侧": "側", "栏": "欄", "级": "級", "响": "響", "独": "獨", "终": "終", "纯": "純", "较": "較", "计": "計", "宽": "寬", "蓝": "藍", "罗": "羅", "兰": "蘭", "樱": "櫻", "继": "繼", "续": "續", "划": "劃", "该": "該", "荐": "薦", "块": "塊", "乐": "樂", "尽": "盡", "畅": "暢", "叠": "疊", "钉": "釘", "顺": "順", "占": "佔", "满": "滿", "摄": "攝", "测": "測", "频": "頻", "质": "質", "则": "則", "产": "產", "于": "於", "趋": "趨", "势": "勢", "优": "優", "见": "見", "报": "報", "国": "國", "装": "裝", "余": "餘", "额": "額", "总": "總", "价": "價", "历": "歷", "们": "們", "华": "華", "丽": "麗", "极": "極", "静": "靜", "庆": "慶", "达": "達", "条": "條", "纬": "緯", "经": "經", "觉": "覺", "紧": "緊", "断": "斷", "滤": "濾", "询": "詢", "烟": "煙", "众": "眾", "题": "題", "业": "業", "规": "規", "却": "卻", "弃": "棄", "杂": "雜", "话": "話", "谨": "謹", "补": "補", "钥": "鑰", "旧": "舊", "验": "驗", "凭": "憑", "夹": "夾", "稳": "穩", "严": "嚴", "尝": "嘗", "迁": "遷", "议": "議", "种": "種", "帮": "幫", "仓": "倉", "项": "項", "构": "構", "丢": "丟", "欢": "歡", "链": "鏈", "轻": "輕", "东": "東", "费": "費", "强": "強", "横": "橫", "坚": "堅", "颈": "頸", "悬": "懸", "挂": "掛", "参": "參", "麦": "麥", "车": "車", "扫": "掃"};
+const S2T_CHARS = {"枢": "樞", "灯": "燈", "页": "頁", "进": "進", "换": "換", "设": "設", "当": "當", "显": "顯", "数": "數", "据": "據", "拟": "擬", "连": "連", "户": "戶", "来": "來", "导": "導", "图": "圖", "简": "簡", "从": "從", "载": "載", "动": "動", "识": "識", "别": "別", "轴": "軸", "备": "備", "隐": "隱", "间": "間", "复": "復", "视": "視", "编": "編", "辑": "輯", "转": "轉", "点": "點", "开": "開", "关": "關", "长": "長", "详": "詳", "录": "錄", "码": "碼", "输": "輸", "后": "後", "里": "裡", "写": "寫", "访": "訪", "问": "問", "个": "個", "资": "資", "签": "籤", "证": "證", "书": "書", "类": "類", "闭": "閉", "厅": "廳", "调": "調", "执": "執", "观": "觀", "现": "現", "说": "說", "么": "麼", "对": "對", "语": "語", "发": "發", "卧": "臥", "厨": "廚", "办": "辦", "门": "門", "卫": "衛", "阳": "陽", "台": "臺", "园": "園", "围": "圍", "带": "帶", "电": "電", "帘": "簾", "温": "溫", "湿": "溼", "顶": "頂", "头": "頭", "气": "氣", "净": "淨", "壶": "壺", "机": "機", "护": "護", "锁": "鎖", "体": "體", "离": "離", "热": "熱", "风": "風", "云": "雲", "阴": "陰", "雾": "霧", "异": "異", "标": "標", "暂": "暫", "确": "確", "认": "認", "击": "擊", "触": "觸", "无": "無", "启": "啟", "线": "線", "这": "這", "还": "還", "没": "沒", "区": "區", "检": "檢", "权": "權", "传": "傳", "内": "內", "运": "運", "实": "實", "时": "時", "败": "敗", "际": "際", "节": "節", "场": "場", "请": "請", "浏": "瀏", "览": "覽", "许": "許", "过": "過", "绝": "絕", "创": "創", "读": "讀", "错": "錯", "误": "誤", "务": "務", "统": "統", "联": "聯", "员": "員", "预": "預", "会": "會", "拦": "攔", "脚": "腳", "组": "組", "义": "義", "环": "環", "着": "著", "颜": "顏", "边": "邊", "钟": "鍾", "墙": "牆", "远": "遠", "弹": "彈", "丝": "絲", "记": "記", "画": "畫", "键": "鍵", "盏": "盞", "状": "狀", "态": "態", "称": "稱", "变": "變", "监": "監", "听": "聽", "绘": "繪", "帧": "幀", "适": "適", "盖": "蓋", "挡": "擋", "层": "層", "应": "應", "仅": "僅", "张": "張", "儿": "兒", "处": "處", "双": "雙", "滚": "滾", "轮": "輪", "缩": "縮", "并": "並", "摆": "擺", "决": "決", "镜": "鏡", "准": "準", "让": "讓", "虚": "虛", "圆": "圓", "范": "範", "选": "選", "择": "擇", "试": "試", "齐": "齊", "删": "刪", "库": "庫", "网": "網", "络": "絡", "样": "樣", "为": "為", "单": "單", "软": "軟", "减": "減", "压": "壓", "贴": "貼", "储": "儲", "随": "隨", "账": "賬", "号": "號", "给": "給", "两": "兩", "钮": "鈕", "获": "獲", "铃": "鈴", "与": "與", "楼": "樓", "侧": "側", "栏": "欄", "级": "級", "响": "響", "独": "獨", "终": "終", "纯": "純", "较": "較", "计": "計", "宽": "寬", "蓝": "藍", "罗": "羅", "兰": "蘭", "樱": "櫻", "继": "繼", "续": "續", "划": "劃", "该": "該", "荐": "薦", "块": "塊", "乐": "樂", "尽": "盡", "畅": "暢", "叠": "疊", "钉": "釘", "顺": "順", "占": "佔", "满": "滿", "摄": "攝", "测": "測", "频": "頻", "质": "質", "则": "則", "产": "產", "于": "於", "趋": "趨", "势": "勢", "优": "優", "见": "見", "报": "報", "国": "國", "装": "裝", "余": "餘", "额": "額", "总": "總", "价": "價", "历": "歷", "们": "們", "华": "華", "丽": "麗", "极": "極", "静": "靜", "庆": "慶", "达": "達", "条": "條", "纬": "緯", "经": "經", "觉": "覺", "紧": "緊", "断": "斷", "滤": "濾", "询": "詢", "烟": "煙", "众": "眾", "题": "題", "业": "業", "规": "規", "却": "卻", "弃": "棄", "杂": "雜", "话": "話", "谨": "謹", "补": "補", "钥": "鑰", "旧": "舊", "验": "驗", "凭": "憑", "夹": "夾", "稳": "穩", "严": "嚴", "尝": "嘗", "迁": "遷", "议": "議", "种": "種", "帮": "幫", "仓": "倉", "项": "項", "构": "構", "丢": "丟", "欢": "歡", "链": "鏈", "轻": "輕", "东": "東", "费": "費", "强": "強", "横": "橫", "坚": "堅", "颈": "頸", "悬": "懸", "挂": "掛", "参": "參", "麦": "麥", "车": "車", "扫": "掃"};
 const S2T_PHRASES = {"布局": "佈局", "签名": "簽名", "台灯": "檯燈", "制冷": "製冷", "联系": "聯繫", "本里": "本里", "脚本里": "腳本里", "本里用": "本里用", "脚本里用": "腳本里用", "时钟": "時鐘", "分钟": "分鐘", "钟的": "鐘的", "日志": "日誌", "里加": "里加", "景里加": "景里加", "里加物": "里加物", "场景里加": "場景里加", "景里加物": "景里加物", "里加物体": "里加物體", "定制": "定製", "只影": "隻影", "尽量": "儘量", "电表": "電錶", "公里": "公里", "复杂": "複雜", "复制": "複製", "控制台": "控制檯", "回复": "回覆", "封后": "封后", "被封后": "被封后", "封后也": "封后也", "被封后也": "被封后也", "封后也可": "封后也可", "发布": "發佈"};
 const S2T_RE = Object.keys(S2T_PHRASES).length ? new RegExp(Object.keys(S2T_PHRASES).sort((a, b) => b.length - a.length).join('|'), 'g') : null;
 function s2t(str){

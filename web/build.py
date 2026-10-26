@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 REPO = ROOT.parent
 VENDOR = REPO / 'public' / 'vendor'          # three.js, hls.js, sample model and icon live here once
 SRC = ROOT / 'src'
-MODS = ['server', 'ui', 'settings', 'icons', 'widgets', 'features', 'i18n']   # src/m_<name>.{css,html,js}
+MODS = ['server', 'ui', 'settings', 'icons', 'widgets', 'features', 'i18n', 'theme']   # src/m_<name>.{css,html,js}
 
 def icon_png():
     f = VENDOR / 'icon.png'

@@ -27,7 +27,7 @@ import { Bots } from './lib/bots.js';
 import { EEW } from './lib/eew.js';
 import { Doorbell } from './lib/doorbell.js';
 
-const VERSION = '2.1.3';
+const VERSION = '2.1.4';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8099);
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';

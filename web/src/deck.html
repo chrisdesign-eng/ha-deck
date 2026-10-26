@@ -1,16 +1,16 @@
 <title>寓控中枢</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@300;400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
 /* Layout: control-room deck — clock + live readouts on top, room chips, then per-room device grids. Light cards glow in the bulb's real color. */
 :root{
   --void:#080c19; --panel:#0f1629; --panel-2:#16203b; --line:rgba(140,170,255,.13); --line-2:rgba(140,170,255,.24);
   --ink:#e7ecff; --mute:#8592ba; --dim:#56628a;
   --amber:#ffb24a; --ice:#5fd4ff; --heat:#ff8a5c; --ok:#4be3a0; --crit:#ff5470;
-  --f-display:"Chakra Petch","Noto Sans SC",system-ui,sans-serif;
+  --f-display:"Saira Semi Condensed","Noto Sans SC",system-ui,sans-serif;
   --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  --f-mono:"Chakra Petch","Noto Sans SC",system-ui,sans-serif; /* numerals and readings */
+  --f-mono:"Saira Semi Condensed","Noto Sans SC",system-ui,sans-serif; /* numerals and readings */
   --r:16px;
   /* night palette is the default; day palette below. JS sets data-mode from HA sun.sun or the clock */
   --fx1:rgba(95,212,255,.10); --fx2:rgba(255,178,74,.07); --gridline:transparent;
@@ -117,7 +117,7 @@ svg{display:block}
 .tab .tn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab .n{font-family:var(--f-mono);font-size:11px;color:var(--dim)}
 .tab[aria-pressed="true"]{color:var(--ink);background:var(--panel-2)}
-.tab[aria-pressed="true"] .ti{color:var(--ice);border-color:rgba(95,212,255,.4);background:rgba(95,212,255,.1)}
+.tab[aria-pressed="true"] .ti{color:var(--ice);border-color:color-mix(in srgb,var(--ice) 40%,transparent);background:color-mix(in srgb,var(--ice) 10%,transparent)}
 @media (hover:hover){
   .tab:hover{color:var(--ink)}
   .scene:hover{border-color:var(--line-2);background:var(--panel-2)}
@@ -139,7 +139,7 @@ svg{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));grid-auto-flow:row dense;gap:12px}
 .card{position:relative;min-width:0;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:12px;
   transition:border-color .25s,box-shadow .35s,background .35s,transform .15s;overflow:hidden}
-.card.wide{grid-column:span 2;grid-row:span 2}
+.card.wide{grid-column:span 2}
 :root[data-mode="day"] .card,:root[data-mode="day"] .scene{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 6px 22px -12px var(--plan-shadow)}
 .card .top{display:flex;align-items:flex-start;gap:10px}
 .card .ic{flex:0 0 auto;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--panel-2);color:var(--mute);transition:all .3s}
@@ -835,7 +835,7 @@ function card(e){
     const playing = e.state==='playing', off = ['off','standby','idle'].includes(e.state);
     const v = Math.round((a.volume_level ?? 0)*100);
     return `<article class="card media wide${playing?'':' paused'}${un}" data-id="${id}">
-      <div class="top"><div class="ic" style="${playing?'color:var(--ice);background:rgba(95,212,255,.14)':''}">${ico('tv')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+      <div class="top"><div class="ic" style="${playing?'color:var(--ice);background:color-mix(in srgb,var(--ice) 14%,transparent)':''}">${ico('tv')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
       <div class="now"><div class="art" aria-hidden="true"></div><div style="min-width:0"><div class="ttl">${esc(a.media_title || (off?'未在播放':'—'))}</div><div class="st">${esc(a.media_artist || a.app_name || '')}</div></div></div>
       <div class="transport">
         <button class="tp" type="button" data-act="media_previous_track" aria-label="上一个">${ico('prev',16)}</button>
@@ -866,7 +866,7 @@ function stateText(e){
   const m = { on:'开启', off:'关闭', locked:'已上锁', unlocked:'未上锁', locking:'上锁中', unlocking:'开锁中', jammed:'卡住', playing:'播放中', paused:'已暂停', idle:'待机', standby:'待机', unavailable:'离线', unknown:'未知' };
   return m[e.state] || e.state;
 }
-const order = { light:0, climate:1, media_player:2, cover:3, fan:4, switch:5, input_boolean:5, lock:6, binary_sensor:7, sensor:8 };
+const order = { climate:0, media_player:1, cover:4, light:5, fan:6, switch:6, input_boolean:6, lock:7, binary_sensor:9, sensor:10 };   // wide panels share the first row, then tiles, readings last
 
 /* ---------------- render ---------------- */
 const roomLabel = k => (S.cfg && S.cfg.roomNames[k]) || (k==='_none' ? '其他设备' : S.areaNames[k] || k);
