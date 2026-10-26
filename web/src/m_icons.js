@@ -51,7 +51,7 @@ function openIconPicker(id){
   const two = ['light','switch','fan','input_boolean','lock','cover','media_player','climate','water_heater'].includes(dom(id));
   const cur = { ...(S.cfg.icons.map[id] || {}) };
   let slot = 'off';
-  const cell = ref => `<button type="button" class="ip-c" data-ref="${esc(ref)}" title="${esc(ref.startsWith('l:') ? (iconLib().find(i => 'l:' + i.id===ref)?.name || '') : ref.slice(2))}">${icoRef(ref, 26)}</button>`;
+  const cell = ref => `<button type="button" class="ip-c" data-ref="${esc(ref)}" aria-label="${esc(ref.startsWith('l:') ? (iconLib().find(i => 'l:' + i.id===ref)?.name || '') : ref.slice(2))}">${icoRef(ref, 26)}</button>`;
   const box = openModal(`<h3 class="m-title">更换图标：${esc(name(e))}</h3>
     ${two ? `<div class="seg" role="tablist"><button type="button" role="tab" data-slot="off" aria-checked="true">关闭时</button><button type="button" role="tab" data-slot="on" aria-checked="false">开启时</button></div>` : ''}
     <div class="ip-prev"><span><small>${two ? '关闭时' : '当前'}</small><i data-prev="off"></i></span>${two ? '<span><small>开启时</small><i data-prev="on"></i></span>' : ''}</div>

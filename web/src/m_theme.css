@@ -27,14 +27,34 @@
   --stage-a:#f3f6f4; --stage-b:#cfdad5;
 }
 
-/* ---------- type: condensed appliance numerals, plain Chinese text ---------- */
-.clock{font-weight:300;letter-spacing:-.01em}
-.clock .sec{font-weight:400}
-.ro .v,.wx-t,.dial .t{font-weight:400}
+/* ---------- type ----------
+   Two faces: the system's own Chinese UI face (PingFang / HarmonyOS Sans / MiSans / Microsoft YaHei),
+   so text looks native on every tablet and phone and nothing heavy downloads; Barlow, a DIN-like
+   grotesk, for numbers only (clock, temperatures, readings), the way appliance displays print them.
+   Scale: 12 meta / 14 secondary / 16 body, headings on a Major Second (×1.125) from 16px.
+   Weights 400 / 500 / 600 only. */
+:root{
+  --t-meta:.75rem; --t-2:.875rem; --t-body:1rem;
+  --t-h4:1.125rem; --t-h3:1.266rem; --t-h2:1.424rem; --t-h1:1.602rem;
+  --t-d1:2.027rem; --t-d2:2.566rem; --t-d3:3.247rem; --t-d4:4.11rem;
+  --lh-tight:1.2; --lh-body:1.55; --lh-meta:1.4;
+}
+body{font-size:var(--t-body);line-height:var(--lh-body);font-weight:400}
+b,strong{font-weight:600}
+h1,h2,h3,h4{font-weight:600;line-height:var(--lh-tight)}
+.clock,.ro .v,.wx-t,.dial .t,.tile .v,.wh-t,.sv-time,.eew-cd span,.aq-side b,.aq-it b{font-family:var(--f-display);font-variant-numeric:tabular-nums lining-nums}
+.clock{font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.clock .sec{font-weight:400;letter-spacing:0}
+.date{font-size:var(--t-2)}
+.ro .k{font-size:var(--t-meta);line-height:var(--lh-meta)}
+.ro .v,.wx-t,.dial .t{font-weight:500;letter-spacing:-.01em}
+.ro .s{font-size:var(--t-meta)}
 .room-h{border-bottom:0;padding-bottom:0;gap:10px 18px}
-.room-h h2{font-family:var(--f-body);font-weight:700;font-size:22px;letter-spacing:.02em}
-.env{font-size:13.5px}
-.plan-h h2{font-family:var(--f-body);font-weight:700;letter-spacing:.02em}
+.room-h h2{font-family:var(--f-body);font-weight:600;font-size:var(--t-h2)}
+.env{font-size:var(--t-2)}
+.env b{font-family:var(--f-display);font-weight:500}
+.plan-h h2{font-family:var(--f-body);font-weight:600}
+.brand{font-weight:600}
 
 /* ---------- device cards: lit when on, outlined when off ---------- */
 .grid{gap:10px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
@@ -43,7 +63,10 @@
 @media (max-width:699px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .card.wh,.card.vac,.card.cover{grid-column:1/-1} }
 .card{border-color:var(--line);box-shadow:none}
 .card .ic{border-radius:12px}
-.card .nm{font-size:14.5px}
+.card .nm{font-size:var(--t-body);font-weight:500;line-height:1.4}
+.card .st{font-size:var(--t-2);line-height:1.5}
+.card .val,.rng .val{font-family:var(--f-display);font-size:var(--t-2)}
+.chip,.btn{font-size:var(--t-2);font-weight:500}
 /* tiles: icon and switch on top, the name gets the full width underneath */
 .card.light .top,.card.switch .top,.card.fan .top,.card.humid .top{flex-wrap:wrap;row-gap:10px}
 .card.light .meta,.card.switch .meta,.card.fan .meta,.card.humid .meta{order:3;flex-basis:100%}
@@ -84,11 +107,11 @@ input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;b
     padding:18px 2px;border-bottom:1px solid var(--line)}
   .side > .w:first-child,.side > .widget:first-child{padding-top:4px}
   .side > .w:last-child,.side > .widget:last-child{border-bottom:0}
-  .side > .w-clock .clock{font-size:clamp(56px,5vw,76px)}
+  .side > .w-clock .clock{font-size:clamp(var(--t-d3),5vw,var(--t-d4))}
   .side > .w-overview{padding:18px 0}
   .side .readouts{background:none;border:0;border-radius:0;gap:14px 18px}
   .side .ro{background:none;padding:0}
-  .side .ro .v{font-size:28px}
+  .side .ro .v{font-size:var(--t-h1)}
   .side > .widget .w-h,.side > .widget h3{margin-bottom:8px}
   .side #scenes{gap:8px}
   .side .scene{background:transparent;border-color:var(--line-2);border-radius:99px;padding:8px 14px 8px 8px}
@@ -111,15 +134,15 @@ input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;b
   .side{flex-direction:column;overflow:visible;scroll-snap-type:none;gap:12px;margin-inline:0;padding-inline:0}
   .side > *{flex:0 0 auto!important;width:100%}
   .side > .w-clock{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 2px 0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .side > .w-clock .clock{font-size:46px}
+  .side > .w-clock .clock{font-size:var(--t-d2)}
   .side > .w-clock .date{margin:0;text-align:right}
   .side > .w-overview .readouts{grid-template-columns:repeat(4,minmax(0,1fr))}
   .side > .w-overview .ro{padding:10px}
-  .side > .w-overview .ro .v{font-size:19px}
+  .side > .w-overview .ro .v{font-size:var(--t-h3)}
   .side > .w-overview .ro .s{display:none}
-  .banner{font-size:13px;gap:10px}
+  .banner{font-size:var(--t-2);gap:10px}
   .banner button{padding:7px 12px}
-  .room-h h2{font-size:19px}
+  .room-h h2{font-size:var(--t-h3)}
 }
 @media (prefers-reduced-motion:reduce){ .card{transition:none} }
 
@@ -162,7 +185,7 @@ input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;b
   .card .chip{padding-inline:14px}
   .card input[type=range]{height:44px}
 }
-.dial .c,.cam .live,.tank .tick span{font-size:12px}
+.dial .c,.cam .live,.tank .tick span{font-size:var(--t-meta)}
 /* day mode: cards and scene buttons are solid with a 1px border instead of frosted glass (.ux-profile ban list) */
 :root[data-mode="day"] .card,:root[data-mode="day"] .scene{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:#fbfcfb}
 :root[data-mode="day"] .card.light:not(.on),:root[data-mode="day"] .card.switch:not(.on),:root[data-mode="day"] .card.fan:not(.on),

@@ -73,7 +73,7 @@ document.addEventListener('change', ev => {
 
 /* ---------------- modal ---------------- */
 function openModal(html, cls = ''){
-  const m = $('#modal'); m.className = 'scrim modal ' + cls; m.querySelector('.mbox').innerHTML = `<button class="dock-x m-x" type="button" data-modal-close aria-label="关闭">×</button>` + html;
+  const m = $('#modal'); m.className = 'scrim modal ' + cls; m.querySelector('.mbox').innerHTML = `<button class="dock-x m-x" type="button" data-modal-close aria-label="关闭" data-kbd="Esc">×</button>` + html;
   m.hidden = false; return m.querySelector('.mbox');
 }
 function closeModal(){ const m = $('#modal'); m.hidden = true; m.querySelector('.mbox').innerHTML = ''; clearTimeout(S.modalT); }

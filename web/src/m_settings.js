@@ -143,7 +143,7 @@ function stDisplay(){
   const sw = [['','默认'],['#5fd4ff','冰蓝'],['#8b7bff','紫罗兰'],['#2fd39a','薄荷'],['#ffb24a','琥珀'],['#ff7aa8','樱粉']];
   const look = G('sun', '外观', '',
     ROW('面板名称', TXT('cfg:title', '寓控中枢', 'maxlength="20"'))
-    + ROW('主色', `<div class="swatches">${sw.map(([v,l]) => `<button type="button" class="swatch${v ? '' : ' none'}" data-swatch="${v}" style="${v ? `--c:${v}` : ''}" aria-pressed="${S.cfg.accent===v}" aria-label="${l}" title="${l}"></button>`).join('')}<input type="color" data-accent value="${esc(S.cfg.accent || '#5fd4ff')}" aria-label="自定义颜色"></div>`)
+    + ROW('主色', `<div class="swatches">${sw.map(([v,l]) => `<button type="button" class="swatch${v ? '' : ' none'}" data-swatch="${v}" style="${v ? `--c:${v}` : ''}" aria-pressed="${S.cfg.accent===v}" aria-label="${l}"></button>`).join('')}<input type="color" data-accent value="${esc(S.cfg.accent || '#5fd4ff')}" aria-label="自定义颜色"></div>`)
     + ROW('日夜模式', `<select id="themePref">${opt('auto','跟随日出日落',S.themePref)}${opt('day','始终日间',S.themePref)}${opt('night','始终夜间',S.themePref)}</select>`, '只影响这台设备')
     + ROW('时钟显示秒数', TG('cfg:show.seconds')) + ROW('顶部读数', TG('cfg:show.readouts')) + ROW('场景按钮', TG('cfg:show.scenes')) + ROW('3D 户型', TG('cfg:show.plan')));
   return profiles + bg + size + font + look;
@@ -247,7 +247,7 @@ function stDevices(){
     `<input type="search" id="devSearch" placeholder="搜索名称或实体 ID" aria-label="搜索设备">
     <div class="ad-list" id="devList">${ord.map(k => `<div class="ad-group">${esc(roomLabel(k))}</div>` + groups[k].sort((a,b) => name(a).localeCompare(name(b),'zh')).map(e => {
       const id = e.entity_id, orig = e.attributes.friendly_name || id;
-      return `<div class="ad-row" data-search="${esc((orig + ' ' + (c.names[id]||'') + ' ' + id).toLowerCase())}"><button type="button" class="ad-ic ic-pick" data-icpick="${esc(id)}" title="更换图标" aria-label="更换${esc(name(e))}的图标">${devIconHTML(e, ico(devIcon(e),16), 16)}</button>
+      return `<div class="ad-row" data-search="${esc((orig + ' ' + (c.names[id]||'') + ' ' + id).toLowerCase())}"><button type="button" class="ad-ic ic-pick" data-icpick="${esc(id)}" aria-label="更换${esc(name(e))}的图标">${devIconHTML(e, ico(devIcon(e),16), 16)}</button>
         <div class="ad-col"><input type="text" data-dev-name="${esc(id)}" value="${esc(c.names[id] || '')}" placeholder="${esc(orig)}" aria-label="显示名称"><small>${esc(id)}</small></div>
         <select data-dev-area="${esc(id)}" aria-label="显示在哪个房间">${opt('', '默认：' + roomLabel((S.baseArea||{})[id] || '_none'), c.devArea[id] || '')}${areas.map(([k,l]) => opt(k, c.roomNames[k] || l, c.devArea[id] || '')).join('')}</select>
         <label class="ad-chk"><input type="checkbox" data-dev-hide="${esc(id)}"${c.devHidden.includes(id) ? ' checked' : ''}>隐藏</label></div>`; }).join('')).join('')}</div>`);
@@ -325,7 +325,7 @@ function stAdvanced(){
   const placeName = w => w.place==='sidebar' ? '侧边栏' : w.place==='top' ? '页面顶部' : w.place==='float' ? '浮动图层' : '房间：' + roomLabel(w.place);
   const code = G('code', '自定义代码', '用 CSS 改样式，用 JavaScript 通过 deck 接口读取状态、控制设备、做特效，或者写自己的卡片。',
     (EVAL_OK ? '' : '<div class="warn">当前预览环境禁止运行自定义脚本，自定义样式仍然生效。部署后脚本和小组件就能运行。</div>')
-    + `<h4 class="st-sub">自定义样式</h4><div class="ex">插入示例 ${exb('css')}</div><textarea class="code" id="cssEd" spellcheck="false" aria-label="自定义样式" placeholder="/* 例如：.clock { font-size: 96px; } */">${esc(D.css)}</textarea>
+    + `<h4 class="st-sub">自定义样式</h4><div class="ex">插入示例 ${exb('css')}</div><textarea class="code" id="cssEd" spellcheck="false" aria-label="自定义样式" placeholder="/* 例如：.clock { font-size:var(--t-d4); } */">${esc(D.css)}</textarea>
      <h4 class="st-sub">自定义脚本</h4><div class="warn">脚本能读取这个页面里的一切${SRV.on ? '，并以你的账号控制设备' : '，包括你的 HA 访问令牌'}。只粘贴你看得懂或来源可信的代码。</div><div class="ex">插入示例 ${exb('js')}</div>
      <textarea class="code" id="jsEd" spellcheck="false" aria-label="自定义脚本" placeholder="// 用 deck 读取状态、控制设备，接口说明在下方">${esc(D.js)}</textarea>
      <div class="actions"><button class="primary" type="button" id="codeApply">应用并保存</button><button class="ghost" type="button" id="codeRevert">放弃修改</button><span class="note" id="codeState"></span></div>
@@ -570,7 +570,7 @@ stMain.addEventListener('click', async ev => {
   }
   if (t.hasAttribute('data-float-add')){
     const type = $('#floatType').value, w = { id:'w' + Date.now().toString(36), type, place:'float', x:72, y:72, floor:S.floorId, w:type==='code' ? 220 : 280 };
-    if (type==='code') Object.assign(w, { title:'', html:'<div style="display:flex;gap:8px;align-items:center"><b style="font-size:22px">欢迎回家</b></div>', js:'' });
+    if (type==='code') Object.assign(w, { title:'', html:'<div style="display:flex;gap:8px;align-items:center"><b style="font-size:var(--t-h2)">欢迎回家</b></div>', js:'' });
     c.widgets.push(w); saveCfg(); WN = {}; applyCode(); renderSettings(); if (type==='code') editWidget(w.id); else toast('已添加，在编辑模式下可以拖动位置'); return;
   }
   if (d.wedit){ editWidget(d.wedit); return; }

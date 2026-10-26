@@ -6,8 +6,8 @@
 .ic-lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .ic-it{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto auto;gap:4px 10px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--void)}
 .ic-pv{grid-row:1/4;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--panel-2);color:var(--ink)}
-.ic-it input[type=text]{width:100%;padding:5px 8px!important;font-size:13px!important}
-.ic-it small{font-size:11px;color:var(--mute)}
+.ic-it input[type=text]{width:100%;padding:5px 8px!important;font-size:var(--t-2)!important}
+.ic-it small{font-size:var(--t-meta);color:var(--mute)}
 .ic-it .mini{justify-self:start}
 .ic-it > small + .mini{grid-column:2}
 .ip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;max-height:34vh;overflow:auto;padding:2px}
@@ -15,7 +15,7 @@
 .ip-c[aria-pressed="true"]{border-color:var(--ice);background:color-mix(in srgb,var(--ice) 14%,var(--void));color:var(--ice)}
 .ip-prev{display:flex;gap:12px}
 .ip-prev span{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:var(--void);border:1px solid var(--line)}
-.ip-prev small{font-size:12px;color:var(--mute)}
+.ip-prev small{font-size:var(--t-meta);color:var(--mute)}
 .ip-prev i{display:grid;place-items:center;color:var(--amber)}
 .m-icons .mbox{width:min(620px,100%)}
 .ic-pick{border:1px solid transparent;cursor:pointer}

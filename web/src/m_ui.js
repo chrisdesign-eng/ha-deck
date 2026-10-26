@@ -369,3 +369,40 @@ function renderEventWall(){
   const on = S.cfg && displayCfg().eventWall; w.hidden = !on || !S.wall.length;
   if (on) w.innerHTML = S.wall.map(x => `<li><time>${fmtTime(x.t)}</time>${esc(x.text)}</li>`).join('');
 }
+
+/* ---------------- tooltips for icon-only buttons ----------------
+   Any button whose only content is an icon (or a single −/+/× glyph) gets a tooltip on mouse hover and
+   on keyboard focus. The text is the button's data-tip, or else its aria-label; data-kbd adds a shortcut.
+   The tooltip is linked with aria-describedby while it is shown; the accessible name stays on the button. */
+const TIP = Object.assign(document.createElement('div'), { id:'tip', role:'tooltip', hidden:true });
+TIP.setAttribute('role', 'tooltip'); document.body.appendChild(TIP);
+let tipFor = null, tipT = 0;
+const canHover = matchMedia('(hover: hover)');
+function tipTarget(el){
+  const b = el && el.closest && el.closest('button,[role="button"]'); if (!b || b.disabled) return null;
+  if (b.dataset.tip) return b;
+  const txt = (b.innerText || '').trim();
+  return b.getAttribute('aria-label') && (!txt || /^[×−+]$/.test(txt)) ? b : null;
+}
+function showTip(b){
+  const label = b.dataset.tip || b.getAttribute('aria-label'); if (!label) return;
+  TIP.innerHTML = esc(label) + (b.dataset.kbd ? `<kbd>${esc(b.dataset.kbd)}</kbd>` : '');
+  TIP.hidden = false; tipFor = b; b.setAttribute('aria-describedby', 'tip');
+  const r = b.getBoundingClientRect(), t = TIP.getBoundingClientRect(), pad = 8;
+  let x = r.left + r.width/2 - t.width/2, y = r.top - t.height - 8;
+  if (y < pad + 8) y = r.bottom + 8;                                           // no room above: show below
+  x = Math.max(pad, Math.min(innerWidth - t.width - pad, x));
+  TIP.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+}
+function hideTip(){ clearTimeout(tipT); if (tipFor){ tipFor.removeAttribute('aria-describedby'); tipFor = null; } TIP.hidden = true; }
+document.addEventListener('pointerover', ev => {
+  if (ev.pointerType!=='mouse' || !canHover.matches) return;
+  const b = tipTarget(ev.target); if (b===tipFor) return;
+  hideTip(); if (b) tipT = setTimeout(() => showTip(b), 150);
+});
+document.addEventListener('pointerout', ev => { if (tipFor && !tipFor.contains(ev.relatedTarget)) hideTip(); else if (!tipFor) clearTimeout(tipT); });
+document.addEventListener('focusin', ev => { const b = tipTarget(ev.target); hideTip(); if (b && b.matches(':focus-visible')) showTip(b); });
+document.addEventListener('focusout', hideTip);
+document.addEventListener('pointerdown', hideTip, true);
+addEventListener('scroll', hideTip, { passive:true, capture:true });
+document.addEventListener('keydown', ev => { if (ev.key==='Escape' && tipFor) hideTip(); });

@@ -189,7 +189,7 @@ draw(); deck.every(1000, draw);` } },
       if (sun) cells.push([sun.up ? 'moon' : 'sun', sun.up ? '日落' : '日出', hm(sun.up ? sun.set : sun.rise)]);
       el.innerHTML = '<div class="wx"><div class="wx-ic">' + deck.icon(deck.weatherIcon(w.state), 40) + '</div>' +
         '<div style="flex:1;min-width:0"><div class="wx-t">' + (a.temperature != null ? Math.round(a.temperature) : '—') + '<small>' + (a.temperature_unit || '°C') + '</small></div><div class="wx-s">' + deck.esc(deck.weatherText(w.state)) + (a.apparent_temperature != null ? '，体感 ' + Math.round(a.apparent_temperature) + '°' : '') + '</div></div>' +
-        (main && main.level ? '<span class="aqi" style="--q:' + main.color + '" title="' + deck.esc(main.label) + '">' + main.label + ' ' + Math.round(main.value) + ' · ' + main.level + '</span>' : '') + '</div>' +
+        (main && main.level ? '<span class="aqi" style="--q:' + main.color + '">' + main.label + ' ' + Math.round(main.value) + ' · ' + main.level + '</span>' : '') + '</div>' +
         (cells.length ? '<div class="wx-grid">' + cells.map(function(c){ return '<div>' + deck.icon(c[0], 14) + '<small>' + c[1] + '</small><b>' + deck.esc(c[2]) + '</b></div>'; }).join('') + '</div>' : '');
     }
     draw(); deck.on('state', function(id){ if (id.indexOf('weather.') === 0 || id.indexOf('sensor.') === 0 || id === 'sun.sun') draw(); });
