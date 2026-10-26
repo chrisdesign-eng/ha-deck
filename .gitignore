@@ -12,3 +12,4 @@ web/ha-deck.html
 node_modules
 backups/
 update.log
+.taste-skill/

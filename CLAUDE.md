@@ -10,3 +10,7 @@ Before UI or microcopy work, read `.ux-profile.md`, then the matching domain ski
 Before creating a new page, read `page-patterns` and name the pattern. Do not write page markup until the pattern is named.
 Layouts must pass `viewports` at 375px and 1280px.
 Before finishing UI, run `ux-audit`.
+
+## taste-skill
+
+`.claude/skills/taste-skill`（技能名 `design-taste-frontend`，来自 Leonxlnx/taste-skill，MIT）提供设计方向和真实浏览器检查。面板属于它说的 app screen，用 `references/app-screens.md` 那一套。它和 `.ux-profile.md` 冲突时，以 `.ux-profile.md` 为准。它的工作文件写在 `.taste-skill/`，不提交。
