@@ -23,8 +23,7 @@ function openSettings(sec){
 function closeSettings(){ $('#settingsPage').hidden = true; document.documentElement.classList.remove('st-open'); }
 function defaultUrl(){ return (location.port==='8123' || location.pathname.startsWith('/local/')) ? location.origin : 'http://homeassistant.local:8123'; }
 function showErr(msg){ const e = $('#connErr'); if (e){ e.textContent = msg; e.hidden = false; } if (!e || $('#settingsPage').hidden) toast(msg); }
-const devIcon = e => { const k = kindOf(e), dc = e.attributes.device_class;
-  return {light:'bulb', switch:'plug', fan:'fan', climate:'thermo', cover:'curtain', media:'tv', lock:'lock'}[k] || ({temperature:'thermo', humidity:'drop', power:'bolt', motion:'motion', occupancy:'motion', door:'door', window:'door'}[dc] || (dom(e.entity_id)==='camera' ? 'camera' : dom(e.entity_id)==='water_heater' ? 'water' : 'spark')); };
+const devIcon = e => typeIcon(e);
 const opt = (v, label, cur) => `<option value="${esc(v)}"${String(v)===String(cur) ? ' selected' : ''}>${esc(label)}</option>`;
 const fmtSize = n => n > 1048576 ? (n/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n/1024)) + ' KB';
 

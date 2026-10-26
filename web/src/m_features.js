@@ -1,6 +1,7 @@
 /* ---------------- extra device cards: water heater gauge, cameras ---------------- */
-CONTROL.push('water_heater', 'camera');
-Object.assign(order, { water_heater:2, camera:3 });
+CONTROL.push('water_heater', 'camera', 'vacuum', 'humidifier');
+Object.assign(order, { water_heater:2, camera:3, vacuum:4, humidifier:6 });
+const VAC = { cleaning:'正在清扫', docked:'在充电座', returning:'正在回充', paused:'已暂停', idle:'待命', error:'出错了，请检查机器' };
 const WH_MODE = { eco:'节能', electric:'电加热', performance:'高性能', high_demand:'大水量', heat_pump:'热泵', gas:'燃气', off:'关闭' };
 function cardExtra(e){
   const d = dom(e.entity_id), a = e.attributes, id = esc(e.entity_id), nm = esc(name(e)), un = UNAVAIL.has(e.state) ? ' unavail' : '';
@@ -19,6 +20,25 @@ function cardExtra(e){
       ${modes.length ? `<div class="chips">${modes.map(m => `<button class="chip" type="button" data-wh-mode="${esc(m)}" aria-pressed="${m===mode}">${esc(WH_MODE[m] || m)}</button>`).join('')}</div>` : ''}
     </article>`;
   }
+  if (d==='vacuum'){
+    const st = e.state, on = ['cleaning','returning'].includes(st), bat = a.battery_level;
+    const speeds = (a.fan_speed_list || []).slice(0, 4);
+    return `<article class="card vac${on ? ' on' : ''}${st==='error' ? ' alert' : ''}${un}" data-id="${id}">
+      <div class="top"><div class="ic">${ico(typeIcon(e))}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(VAC[st] || stateText(e))}${bat!=null ? `，电量 ${Math.round(bat)}%` : ''}</div></div></div>
+      ${bat!=null ? `<div class="vac-bat" role="img" aria-label="电量 ${Math.round(bat)}%"><i style="--b:${clamp(bat,0,100)/100}"></i></div>` : ''}
+      <div class="btns">${st==='cleaning' ? `<button class="btn" type="button" data-vac="pause">暂停</button>` : `<button class="btn" type="button" data-vac="start">开始清扫</button>`}<button class="btn" type="button" data-vac="return_to_base"${['docked','returning'].includes(st) ? ' disabled' : ''}>回充</button></div>
+      ${speeds.length ? `<div class="chips">${speeds.map(x => `<button class="chip" type="button" data-vac-speed="${esc(x)}" aria-pressed="${x===a.fan_speed}">${esc(x)}</button>`).join('')}</div>` : ''}
+    </article>`;
+  }
+  if (d==='humidifier'){
+    const on = e.state==='on', min = a.min_humidity ?? 30, max = a.max_humidity ?? 80, t = a.humidity ?? 50, cur = a.current_humidity;
+    const modes = (a.available_modes || []).slice(0, 4), pct = (t - min) / (max - min) * 100;
+    return `<article class="card humid tap${on ? ' on' : ''}${un}" data-id="${id}">
+      <div class="top" data-act="toggle"><div class="ic">${ico(typeIcon(e))}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${on ? `目标 ${t}%` : '关闭'}${cur!=null ? `，室内 ${cur}%` : ''}</div></div><div class="sw" aria-hidden="true"></div></div>
+      <div class="rng"><input id="r-${id}" type="range" min="${min}" max="${max}" step="1" value="${t}" data-act="humid" aria-label="${nm} 目标湿度" style="--pct:${pct}%;--c:var(--ice)"${on ? '' : ' disabled'}><span class="val">${t}%</span></div>
+      ${modes.length && on ? `<div class="chips">${modes.map(x => `<button class="chip" type="button" data-hum-mode="${esc(x)}" aria-pressed="${x===a.mode}">${esc(x)}</button>`).join('')}</div>` : ''}
+    </article>`;
+  }
   if (d==='camera'){
     return `<article class="card camcard wide${un}" data-id="${id}">
       <button type="button" class="cam big" data-cam="${id}"><img alt="${nm}" src="${esc(deck.cameraSrc(e.entity_id, false))}"><span>${nm}</span><i class="live">${ico('eye',14)}实时</i></button>
@@ -29,12 +49,26 @@ function cardExtra(e){
 setInterval(() => { if (document.hidden) return; document.querySelectorAll('.camcard [data-cam] img').forEach(img => { img.src = deck.cameraSrc(img.closest('[data-cam]').dataset.cam, false); }); }, 10000);
 document.addEventListener('click', ev => {
   const cam = ev.target.closest('[data-cam]'); if (cam && !cam.closest('.w-body')){ openCamera(cam.dataset.cam); return; }
+  const v = ev.target.closest('[data-vac],[data-vac-speed],[data-hum-mode]');
+  if (v){
+    const vid = v.closest('.card').dataset.id, ve = S.entities[vid]; if (!ve) return;
+    if (UNAVAIL.has(ve.state)) { toast('设备离线'); return; }
+    if (v.dataset.vac) call('vacuum', v.dataset.vac, {}, vid);
+    else if (v.dataset.vacSpeed) call('vacuum', 'set_fan_speed', { fan_speed:v.dataset.vacSpeed }, vid);
+    else call('humidifier', 'set_mode', { mode:v.dataset.humMode }, vid);
+    return;
+  }
   const b = ev.target.closest('[data-wh],[data-wh-mode]'); if (!b) return;
   const id = b.closest('.card').dataset.id, e = S.entities[id]; if (!e) return;
   if (b.dataset.whMode) { call('water_heater', 'set_operation_mode', { operation_mode:b.dataset.whMode }, id); return; }
   const a = e.attributes, t = clamp((a.temperature ?? 50) + (b.dataset.wh==='up' ? 1 : -1) * (a.target_temp_step || 1), a.min_temp ?? 35, a.max_temp ?? 75);
   a.temperature = t; updateEntity(id);
   clearTimeout(tempTimers[id]); tempTimers[id] = setTimeout(() => call('water_heater', 'set_temperature', { temperature:t }, id), 500);
+});
+
+document.addEventListener('change', ev => {
+  const r = ev.target; if (r.dataset.act!=='humid') return;
+  call('humidifier', 'set_humidity', { humidity:Number(r.value) }, r.closest('.card').dataset.id);
 });
 
 /* ---------------- modal ---------------- */
@@ -347,7 +381,7 @@ function exitSaver(silent){
 function saverTick(d){
   if (!S.saver) return;
   const p = n => String(n).padStart(2,'0'), sv = displayCfg().saver, w = weatherEntity();
-  const temps = Object.values(S.entities).filter(e => dom(e.entity_id)==='sensor' && e.attributes.device_class==='temperature' && !isNaN(+e.state));
+  const temps = Object.values(S.entities).filter(e => isRoomTemp(e) && !isNaN(+e.state));
   const vars = { TIME:`${p(d.getHours())}:${p(d.getMinutes())}`, SECONDS:p(d.getSeconds()), DATE:`${d.getMonth()+1}月${d.getDate()}日 星期${WEEK[d.getDay()]}`,
     WEATHER_STATE: w ? (WX[w.state] || w.state) : '', WEATHER_TEMP: w ? Math.round(w.attributes.temperature) + '°' : '',
     INDOOR_TEMP: temps.length ? (temps.reduce((s,e) => s + +e.state, 0)/temps.length).toFixed(1) + '°' : '' };

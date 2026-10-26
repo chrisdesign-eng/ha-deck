@@ -686,7 +686,7 @@ const S = { entities:{}, areaNames:{}, entArea:{}, hidden:new Set(), live:false,
 function demoData(){
   const E = {};
   const add = (id, state, attrs, area) => { E[id] = { entity_id:id, state, attributes:attrs }; S.entArea[id] = area; };
-  S.areaNames = { living:'客厅', bedroom:'主卧', kitchen:'厨房', study:'书房', entry:'玄关' };
+  S.areaNames = { living:'客厅', bedroom:'主卧', kids:'儿童房', guest:'次卧', kitchen:'厨房', bath:'卫生间', balcony:'阳台', study:'书房', entry:'玄关' };
   S.entArea = {};
   add('light.living_main','on',{friendly_name:'客厅主灯',brightness:204,color_temp_kelvin:3800,supported_color_modes:['color_temp']},'living');
   add('light.living_strip','on',{friendly_name:'氛围灯带',brightness:150,rgb_color:[124,96,255],supported_color_modes:['rgb']},'living');
@@ -713,6 +713,29 @@ function demoData(){
   add('binary_sensor.front_door','off',{friendly_name:'入户门磁',device_class:'door'},'entry');
   add('binary_sensor.entry_motion','on',{friendly_name:'玄关人体',device_class:'motion'},'entry');
   add('light.entry','off',{friendly_name:'玄关灯',supported_color_modes:['brightness']},'entry');
+  // everyday appliances
+  add('media_player.living_speaker','paused',{friendly_name:'智能音箱',volume_level:.4,media_title:'晚安小夜曲',media_artist:'睡前歌单',supported_features:0},'living');
+  add('fan.living_fresh_air','on',{friendly_name:'新风系统',percentage:30,percentage_step:10},'living');
+  add('vacuum.robot','docked',{friendly_name:'扫地机器人',battery_level:86,fan_speed:'标准',fan_speed_list:['安静','标准','强力']},'living');
+  add('humidifier.bedroom','on',{friendly_name:'卧室加湿器',humidity:50,current_humidity:41,min_humidity:30,max_humidity:80,mode:'睡眠',available_modes:['自动','睡眠','强力']},'bedroom');
+  add('binary_sensor.bedroom_window','off',{friendly_name:'卧室窗户',device_class:'window'},'bedroom');
+  add('light.kids','off',{friendly_name:'儿童房灯',supported_color_modes:['color_temp']},'kids');
+  add('light.kids_night','on',{friendly_name:'小夜灯',brightness:40,rgb_color:[255,170,90],supported_color_modes:['rgb']},'kids');
+  add('climate.kids_ac','off',{friendly_name:'儿童房空调',temperature:26,current_temperature:25.6,hvac_modes:['off','cool','heat','auto'],min_temp:16,max_temp:30,target_temp_step:0.5},'kids');
+  add('light.guest','off',{friendly_name:'次卧灯',supported_color_modes:['brightness']},'guest');
+  add('switch.rice_cooker','off',{friendly_name:'电饭煲'},'kitchen');
+  add('sensor.fridge_temp','4',{friendly_name:'冰箱冷藏',device_class:'temperature',unit_of_measurement:'°C'},'kitchen');
+  add('binary_sensor.kitchen_gas','off',{friendly_name:'燃气报警器',device_class:'gas'},'kitchen');
+  add('light.bath','off',{friendly_name:'卫生间灯',supported_color_modes:['brightness']},'bath');
+  add('water_heater.bath','eco',{friendly_name:'热水器',temperature:50,current_temperature:46,min_temp:35,max_temp:75,operation_list:['eco','electric','performance','off'],operation_mode:'eco'},'bath');
+  add('switch.bath_heater','off',{friendly_name:'浴霸'},'bath');
+  add('fan.bath_exhaust','off',{friendly_name:'排气扇',percentage:0,percentage_step:50},'bath');
+  add('binary_sensor.bath_leak','off',{friendly_name:'地漏水浸',device_class:'moisture'},'bath');
+  add('cover.clothes_rack','open',{friendly_name:'电动晾衣架',current_position:100,supported_features:15},'balcony');
+  add('switch.washer','on',{friendly_name:'洗衣机'},'balcony');
+  add('switch.dryer','off',{friendly_name:'烘干机'},'balcony');
+  add('light.balcony','off',{friendly_name:'阳台灯',supported_color_modes:['brightness']},'balcony');
+  add('camera.front_door','idle',{friendly_name:'门口摄像头',supported_features:2},'entry');
   add('sensor.home_power','1240',{friendly_name:'全屋功率',device_class:'power',unit_of_measurement:'W'},null);
   add('weather.home','partlycloudy',{friendly_name:'天气',temperature:21,apparent_temperature:20,humidity:64,pressure:1012,wind_speed:11,wind_bearing:135,uv_index:4,visibility:16,temperature_unit:'°C',wind_speed_unit:'km/h',pressure_unit:'hPa',visibility_unit:'km'},null);
   add('sensor.outdoor_aqi','46',{friendly_name:'室外 AQI',device_class:'aqi'},null);
@@ -734,7 +757,7 @@ const name = e => (S.cfg && S.cfg.names[e.entity_id]) || e.attributes.friendly_n
 const UNAVAIL = new Set(['unavailable','unknown']);
 const CONTROL = ['light','switch','fan','climate','cover','media_player','lock','input_boolean'];
 const SENSOR_CLASSES = new Set(['temperature','humidity','pm25','pm10','co2','carbon_dioxide','volatile_organic_compounds','volatile_organic_compounds_parts','power','illuminance']);
-const BIN_CLASSES = new Set(['door','window','motion','occupancy','opening','moisture','smoke']);
+const BIN_CLASSES = new Set(['door','window','motion','occupancy','opening','moisture','smoke','gas','carbon_monoxide']);
 function shown(e){ return baseShown(e) && !(S.cfg && S.cfg.devHidden.includes(e.entity_id)); }
 function baseShown(e){
   if (S.hidden.has(e.entity_id)) return false;
@@ -780,7 +803,7 @@ function card(e){
   if (d==='switch' || d==='input_boolean'){
     const on = e.state==='on';
     return `<article class="card switch tap${on?' on':''}${un}" data-id="${id}" data-act="toggle" tabindex="0" role="switch" aria-checked="${on}">
-      <div class="top"><div class="ic">${ico('plug')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="sw" aria-hidden="true"></div></div></article>`;
+      <div class="top"><div class="ic">${ico(typeIcon(e))}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="sw" aria-hidden="true"></div></div></article>`;
   }
   if (d==='fan'){
     const on = e.state==='on', p = on ? (a.percentage ?? 100) : 0;
@@ -822,7 +845,7 @@ function card(e){
     const st = {opening:'打开中',closing:'关闭中',open:`已打开 ${pos}%`,closed:'已关闭'}[e.state] || esc(stateText(e));
     const canPos = !('supported_features' in a) || (a.supported_features & 4);
     return `<article class="card cover${un}" data-id="${id}">
-      <div class="top"><div class="ic">${ico('curtain')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${st}</div></div></div>
+      <div class="top"><div class="ic">${ico(typeIcon(e))}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${st}</div></div></div>
       <div class="cov"><div class="window" aria-hidden="true"><div class="shade" style="--s:${(100-pos)/100}"></div></div>
         <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
           ${canPos?`<div class="rng"><input id="r-${id}" type="range" min="0" max="100" value="${pos}" data-act="coverpos" aria-label="${nm} 开合度" style="--pct:${pos}%;--c:var(--ice)"><span class="val">${pos}%</span></div>`:''}
@@ -834,7 +857,7 @@ function card(e){
     const playing = e.state==='playing', off = ['off','standby','idle'].includes(e.state);
     const v = Math.round((a.volume_level ?? 0)*100);
     return `<article class="card media wide${playing?'':' paused'}${un}" data-id="${id}">
-      <div class="top"><div class="ic" style="${playing?'color:var(--ice);background:color-mix(in srgb,var(--ice) 14%,transparent)':''}">${ico('tv')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+      <div class="top"><div class="ic" style="${playing?'color:var(--ice);background:color-mix(in srgb,var(--ice) 14%,transparent)':''}">${ico(typeIcon(e))}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${esc(stateText(e))}</div></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
       <div class="now"><div class="art" aria-hidden="true"></div><div style="min-width:0"><div class="ttl">${esc(a.media_title || (off?'未在播放':'—'))}</div><div class="st">${esc(a.media_artist || a.app_name || '')}</div></div></div>
       <div class="transport">
         <button class="tp" type="button" data-act="media_previous_track" aria-label="上一个">${ico('prev',16)}</button>
@@ -853,9 +876,9 @@ function card(e){
   }
   if (d==='sensor' || d==='binary_sensor'){
     const dc = a.device_class;
-    const icn = {temperature:'thermo',humidity:'drop',power:'bolt',pm25:'spark',pm10:'spark',co2:'spark',carbon_dioxide:'spark',volatile_organic_compounds:'spark',volatile_organic_compounds_parts:'spark',illuminance:'sun',door:'door',window:'door',opening:'door',motion:'motion',occupancy:'motion'}[dc] || 'dot';
+    const icn = typeIcon(e);
     const isBin = d==='binary_sensor', alert = isBin && e.state==='on';
-    const val = isBin ? (alert ? ({door:'门开',window:'窗开',opening:'打开',motion:'有人',occupancy:'有人'}[dc]||'触发') : ({door:'关闭',window:'关闭',opening:'关闭',motion:'无人',occupancy:'无人'}[dc]||'正常'))
+    const val = isBin ? (alert ? ({door:'门开',window:'窗开',opening:'打开',motion:'有人',occupancy:'有人',moisture:'漏水',smoke:'有烟雾',gas:'燃气泄漏',carbon_monoxide:'一氧化碳'}[dc]||'触发') : ({door:'关闭',window:'关闭',opening:'关闭',motion:'无人',occupancy:'无人'}[dc]||'正常'))
       : `${esc(e.state)}<small style="font-size:12px;color:var(--mute)"> ${esc(a.unit_of_measurement||'')}</small>`;
     return `<article class="card sens${alert?' alert':''}${un}" data-id="${id}"><div class="ic">${ico(icn,16)}</div><div class="meta"><div class="st">${nm}</div><div class="big">${val}</div></div></article>`;
   }
@@ -904,10 +927,10 @@ function renderAll(){
   emit('render');
 }
 const READ_LABEL = { temperature:'', humidity:'湿度', pm25:'PM2.5', pm10:'PM10', co2:'CO₂', carbon_dioxide:'CO₂', volatile_organic_compounds:'VOC', volatile_organic_compounds_parts:'VOC', illuminance:'照度', power:'功率' };
-const BIN_TEXT = { door:['门磁','门开','门关'], window:['窗磁','窗开','窗关'], opening:['开合','打开','关闭'], motion:['人体','有人','无人'], occupancy:['人体','有人','无人'] };
+const BIN_TEXT = { door:['门磁','门开','门关'], window:['窗户','开着','关好'], opening:['开合','打开','关闭'], motion:['人体','有人','无人'], occupancy:['人体','有人','无人'], moisture:['漏水','漏水','正常'], smoke:['烟雾','有烟雾','正常'], gas:['燃气','泄漏','正常'], carbon_monoxide:['一氧化碳','超标','正常'] };
 function envText(r){
   const out = [];
-  const rank = e => dom(e.entity_id)==='binary_sensor' ? 9 : ({temperature:0, humidity:1}[e.attributes.device_class] ?? 5);
+  const rank = e => dom(e.entity_id)==='binary_sensor' ? 9 : e.attributes.device_class==='temperature' && !isRoomTemp(e) ? 6 : ({temperature:0, humidity:1}[e.attributes.device_class] ?? 5);
   for (const e of [...(r.reads || [])].sort((a,b) => rank(a)-rank(b))){
     const dc = e.attributes.device_class;
     if (dom(e.entity_id)==='binary_sensor'){
@@ -915,7 +938,7 @@ function envText(r){
       out.push(`<span class="${on?'alert':''}"><em>${lb}</em><b>${on?onT:offT}</b></span>`);
     } else {
       const u = e.attributes.unit_of_measurement || '';
-      const lb = dc==='temperature' ? '' : (READ_LABEL[dc] ?? name(e));
+      const lb = dc==='temperature' ? (isRoomTemp(e) ? '' : name(e)) : (READ_LABEL[dc] ?? name(e));
       out.push(`<span>${lb?`<em>${esc(lb)}</em>`:''}<b>${esc(e.state)}<i>${esc(u)}</i></b></span>`);
     }
   }
@@ -932,7 +955,7 @@ function renderScenes(){
 function renderStats(){
   const all = Object.values(S.entities);
   const lights = all.filter(e=>dom(e.entity_id)==='light' && shown(e));
-  const temps = all.filter(e=>dom(e.entity_id)==='sensor' && e.attributes.device_class==='temperature' && !isNaN(parseFloat(e.state)));
+  const temps = all.filter(e=>isRoomTemp(e) && !isNaN(parseFloat(e.state)));
   const avg = temps.length ? temps.reduce((s,e)=>s+parseFloat(e.state),0)/temps.length : null;
   const pw = all.filter(e=>dom(e.entity_id)==='sensor' && e.attributes.device_class==='power' && !isNaN(parseFloat(e.state)));
   const power = pw.length ? Math.max(...pw.map(e=>parseFloat(e.state)*(e.attributes.unit_of_measurement==='kW'?1000:1))) : null;
@@ -997,6 +1020,13 @@ function demoApply(domain, service, data, id){
   else if (service==='volume_set') set(null,{volume_level:data.volume_level});
   else if (service==='lock') set('locked');
   else if (service==='unlock') set('unlocked');
+  else if (service==='start') set('cleaning');
+  else if (service==='pause') set('paused');
+  else if (service==='return_to_base') { set('returning'); setTimeout(() => { if (e.state==='returning'){ set('docked'); updateEntity(id); } }, 4000); }
+  else if (service==='set_fan_speed') set(null,{fan_speed:data.fan_speed});
+  else if (service==='set_humidity') set('on',{humidity:data.humidity});
+  else if (service==='set_mode') set(null,{mode:data.mode});
+  else if (service==='set_operation_mode') set(data.operation_mode==='off'?'off':data.operation_mode,{operation_mode:data.operation_mode});
   if (e) setTimeout(()=>updateEntity(id), 120);
   demoPower();
 }
@@ -1517,7 +1547,11 @@ const DEMO_PLAN = () => ({ v:1, w:PW, h:720, image:null, hide:[],
     'light.bedroom_ceiling':[860,340],'light.bedside':[962,452],'climate.bedroom_ac':[850,250],'fan.bedroom_purifier':[730,600],'cover.bedroom_curtain':[900,620],
     'light.kitchen':[400,150],'switch.kitchen_kettle':[318,100],'switch.dishwasher':[480,100],
     'light.study_desk':[150,598],'switch.study_monitor':[220,548],
-    'lock.front_door':[640,170],'binary_sensor.front_door':[580,170],'binary_sensor.entry_motion':[650,100],'light.entry':[575,100]
+    'lock.front_door':[640,170],'binary_sensor.front_door':[580,170],'binary_sensor.entry_motion':[650,100],'light.entry':[575,100],
+    'media_player.living_speaker':[330,420],'fan.living_fresh_air':[600,230],'vacuum.robot':[560,560],'humidifier.bedroom':[740,520],'binary_sensor.bedroom_window':[960,620],
+    'light.guest':[140,150],'switch.rice_cooker':[360,100],'binary_sensor.kitchen_gas':[500,40],'camera.front_door':[540,30],
+    'light.bath':[850,60],'water_heater.bath':[960,40],'switch.bath_heater':[780,60],'fan.bath_exhaust':[920,120],'binary_sensor.bath_leak':[760,170],
+    'cover.clothes_rack':[490,670],'switch.washer':[360,680],'switch.dryer':[410,680],'light.balcony':[620,680]
   },
   model: document.getElementById('lib-model') && document.getElementById('lib-model').textContent.trim() ? { src:'builtin', up:'auto' } : null,
   pos3:{
@@ -1525,7 +1559,13 @@ const DEMO_PLAN = () => ({ v:1, w:PW, h:720, image:null, hide:[],
     'light.bedroom_ceiling':[13.85,1.6,-2.6],'light.bedside':[15.17,.85,-3.97],'climate.bedroom_ac':[15.5,2.0,-1.9],'fan.bedroom_purifier':[12.1,.75,-1.4],'cover.bedroom_curtain':[13.5,1.05,-.9],
     'light.kitchen':[5.2,1.6,-8.5],'switch.kitchen_kettle':[4.1,1.2,-10.3],'switch.dishwasher':[6.4,1.2,-10.3],
     'light.study_desk':[4.4,1.2,-1.1],'switch.study_monitor':[5.4,1.2,-3.07],
-    'lock.front_door':[.2,1.15,-6.7],'binary_sensor.front_door':[.2,1.15,-5.2],'binary_sensor.entry_motion':[2.3,1.6,-6.9],'light.entry':[2.3,1.6,-5.2]
+    'lock.front_door':[.2,1.15,-6.7],'binary_sensor.front_door':[.2,1.15,-5.2],'binary_sensor.entry_motion':[2.3,1.6,-6.9],'light.entry':[2.3,1.6,-5.2],
+    'media_player.living_speaker':[6.6,.9,-4.4],'fan.living_fresh_air':[10.2,2.1,-2.2],'vacuum.robot':[9.8,.25,-1.6],
+    'humidifier.bedroom':[12.6,.7,-2.2],'binary_sensor.bedroom_window':[14.6,1.3,-.9],
+    'light.kids':[13.8,1.6,-10.8],'light.kids_night':[14.6,.8,-11.6],'climate.kids_ac':[15.2,2.0,-9.9],'light.guest':[2.0,1.6,-9.6],
+    'switch.rice_cooker':[5.0,1.2,-10.3],'binary_sensor.kitchen_gas':[6.0,2.0,-8.4],'camera.front_door':[.3,2.0,-6.2],
+    'light.bath':[13.6,1.6,-6.4],'water_heater.bath':[14.8,1.6,-7.2],'switch.bath_heater':[13.0,2.1,-6.0],'fan.bath_exhaust':[14.2,2.1,-5.8],'binary_sensor.bath_leak':[13.2,.2,-6.9],
+    'cover.clothes_rack':[8.2,2.0,1.4],'switch.washer':[6.8,.6,1.8],'switch.dryer':[7.4,.6,1.8],'light.balcony':[9.4,1.8,1.6]
   },
   rooms3:{
     living:{p:[8.6,0,-3.0]}, bedroom:{p:[13.85,0,-3.1]}, kitchen:{p:[5.2,0,-9.4]}, study:{p:[2.6,0,-2.6]}, entry:{p:[1.3,0,-6.0]},
@@ -1547,6 +1587,10 @@ async function loadPlan(){
   else if (p && Array.isArray(p.rooms)) floors = [{ id:'f1', name:'1F', areas:[], stats:{}, plan:p }];          // older single-floor layout
   else floors = [{ id:'f1', name:'1F', areas:[], stats:{}, plan:(S.live || SRV.on) ? autoPlan() : DEMO_PLAN() }];
   floors.forEach(f => { f.areas ||= []; f.stats ||= {}; normPlan(f.plan); });
+  if (!S.live && !SRV.on){   // demo layouts saved by an older version: place devices added since then
+    const d = DEMO_PLAN(), pl = floors[0].plan;
+    for (const [m, src] of [['pos', d.pos], ['pos3', d.pos3]]) for (const k in src) if (!(k in pl[m]) && !pl.hide.includes(k)) pl[m][k] = src[k];
+  }
   S.floors = floors;
   const want = store.get('deck_floor');
   S.floorId = floors.some(f => f.id===want) ? want : floors[0].id;
@@ -1595,8 +1639,21 @@ function posOf(e){
   const cols = Math.max(1, Math.floor((r.w-40)/80));
   return [Math.round(r.x + 60 + (i%cols)*80), Math.round(r.y + 90 + Math.floor(i/cols)*74)];
 }
+/* icon for any device: by name for everyday appliances on plain switches, then by type */
+const NAME_ICONS = [[/洗衣|烘干|washer|dryer/i,'washer'],[/冰箱|冷藏|冷冻|fridge|freezer/i,'fridge'],[/电饭|锅|烤箱|微波|空气炸|cooker|oven|fryer/i,'pot'],[/显示器|电脑|主机|monitor|computer/i,'monitor'],
+  [/浴霸|暖风|取暖|电暖|heater/i,'sun'],[/音箱|音响|speaker/i,'speaker'],[/晾衣|衣架|clothes/i,'shirt'],[/电视|投影|tv\b|television/i,'tv'],[/扫地|拖地|vacuum/i,'vacuum'],[/加湿|除湿|humid/i,'humid']];
+/* room temperature: leave out appliance probes such as a fridge or water tank */
+const APPLIANCE_TEMP = /冰箱|冷藏|冷冻|热水|水温|鱼缸|室外|fridge|freezer|water|tank|outdoor/i;
+const isRoomTemp = e => dom(e.entity_id)==='sensor' && e.attributes.device_class==='temperature' && !APPLIANCE_TEMP.test(name(e) + ' ' + e.entity_id);
+function typeIcon(e){
+  const d = dom(e.entity_id), dc = e.attributes.device_class, nm = name(e);
+  if (['switch','input_boolean','cover','media_player','fan','sensor'].includes(d)){ const m = NAME_ICONS.find(([r]) => r.test(nm)); if (m) return m[1]; }
+  return { light:'bulb', switch:'plug', input_boolean:'plug', fan:'fan', climate:'thermo', cover:'curtain', media_player:'tv', lock:e.state==='locked'?'lock':'unlock',
+    water_heater:'water', camera:'camera', vacuum:'vacuum', humidifier:'humid' }[d]
+    || { temperature:'thermo', humidity:'drop', power:'bolt', motion:'motion', occupancy:'motion', door:'door', window:'door', opening:'door', moisture:'drop', smoke:'alarm', gas:'alarm', carbon_monoxide:'alarm' }[dc] || 'dot';
+}
 function kindOf(e){ const d = dom(e.entity_id); return d==='light'?'light' : d==='switch'||d==='input_boolean'?'switch' : d==='fan'?'fan' : d==='climate'?'climate' : d==='cover'?'cover' : d==='media_player'?'media' : d==='lock'?'lock' : 'sensor'; }
-function isOn(e){ const k = kindOf(e); return k==='lock' ? e.state!=='locked' : k==='media' ? e.state==='playing' : k==='cover' ? e.state!=='closed' : k==='climate' ? e.state!=='off' : e.state==='on'; }
+function isOn(e){ const k = kindOf(e), d = dom(e.entity_id); if (d==='vacuum') return ['cleaning','returning'].includes(e.state); if (d==='water_heater') return e.state!=='off'; return k==='lock' ? e.state!=='locked' : k==='media' ? e.state==='playing' : k==='cover' ? e.state!=='closed' : k==='climate' ? e.state!=='off' : e.state==='on'; }
 function shortName(e){
   let n = name(e); const a = roomLabel(S.entArea[e.entity_id]);
   if (a && n.startsWith(a) && n.length > a.length) n = n.slice(a.length).trim();
@@ -1686,7 +1743,7 @@ function refreshPlan(){
     fl.firstElementChild.style.background = g.join(',') || 'none';
   });
   $('#planLabels').innerHTML = P.rooms.map(r => {
-    const t = Object.values(S.entities).find(e => dom(e.entity_id)==='sensor' && e.attributes.device_class==='temperature' && S.entArea[e.entity_id]===r.key);
+    const t = Object.values(S.entities).find(e => isRoomTemp(e) && S.entArea[e.entity_id]===r.key);
     return `<div class="bb rlabel" style="left:${r.x + r.w/2}px;top:${r.y + 30}px">${esc(rName(r))}${t ? `<small>${esc(t.state)}°</small>` : ''}</div>`;
   }).join('');
   if (!hsBusy) $('#planHs').innerHTML = devs.map(e => hsHTML(e)).join('');
@@ -1699,7 +1756,7 @@ function hsHTML(e, p3){
     const [ml, mc] = HVAC[e.state] || [e.state,'#5fd4ff'];
     return `<button class="bb hs cap${on?'':' off'}${sel}" ${base}--mc:${mc}" aria-label="${esc(name(e))}，${esc(ml)}">${ico(e.state==='heat'?'sun':'snow',16)}<b>${esc(shortName(e))}</b><i></i><span>${a.temperature ?? '—'}°</span>${xBtn}</button>`;
   }
-  const icn = {light:'bulb', switch:'plug', fan:'fan', cover:'curtain', media:'tv', lock: on?'unlock':'lock'}[k] || ({motion:'motion', occupancy:'motion'}[a.device_class] || 'door');
+  const icn = typeIcon(e);
   const g = k==='light' ? `--g:${lightRGB(a).join(',')};` : '';
   const badge = k==='cover' ? `<span class="bd">${a.current_position ?? (on?100:0)}%</span>` : '';
   return `<button class="bb hs k-${k}${on?' on':''}${sel}" ${base}${g}" aria-label="${esc(name(e))}：${esc(stateText(e))}"><span class="hd">${ico(icn,18)}</span><span class="lb">${esc(shortName(e))}</span>${badge}${xBtn}</button>`;
@@ -2141,7 +2198,7 @@ function rebuildOverlay(force){
   const placed = devs.filter(e => P.pos3[e.entity_id]), unplaced = devs.filter(e => !P.pos3[e.entity_id]);
   const labelY = M3.box.max.y + M3.size.y*.25;
   const centers = Object.entries(roomCenters3()).filter(([k]) => k!=='_none');
-  const temp = k => Object.values(S.entities).find(e => dom(e.entity_id)==='sensor' && e.attributes.device_class==='temperature' && S.entArea[e.entity_id]===k);
+  const temp = k => Object.values(S.entities).find(e => isRoomTemp(e) && S.entArea[e.entity_id]===k);
   ov.innerHTML = placed.map(e => hsHTML(e, P.pos3[e.entity_id])).join('')
     + centers.map(([k,c]) => { const t = temp(k); return `<div class="bb rlabel" data-rl="${esc(k)}" data-p="${c.p[0]},${labelY},${c.p[2]}">${esc(rName({ key:k, name:c.name }))}${t ? `<small>${esc(t.state)}°</small>` : ''}</div>`; }).join('');
   M3.items = [...ov.querySelectorAll('[data-p]')].map(el => ({ el, label:el.classList.contains('rlabel'), p:new THREE.Vector3(...el.dataset.p.split(',').map(Number)) }));

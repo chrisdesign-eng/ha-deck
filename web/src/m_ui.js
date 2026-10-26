@@ -1,5 +1,13 @@
 /* ---------------- more icons ---------------- */
 Object.assign(P, {
+  // everyday appliances (Lucide outlines)
+  vacuum:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M7 7.5h10"/>',
+  humid:'<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
+  washer:'<path d="M3 6h3M17 6h.01"/><rect width="18" height="20" x="3" y="2" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5"/>',
+  fridge:'<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 10h14M15 7v6"/>',
+  speaker:'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M12 6h.01"/><circle cx="12" cy="14" r="4"/><path d="M12 14h.01"/>',
+  shirt:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  alarm:'<path d="M12 2v2M4.9 4.9l1.4 1.4M19.1 4.9l-1.4 1.4"/><path d="M6 18v-5a6 6 0 0 1 12 0v5"/><path d="M4 22h16M4 18h16v4H4z"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   expand:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
   shrink:'<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
@@ -268,7 +276,7 @@ function floorStats(f){
   const all = Object.values(S.entities).filter(e => shown(e) && inF(e.entity_id));
   const st = f.stats || {}, val = id => S.entities[id] ? S.entities[id].state : null;
   const lights = all.filter(e => dom(e.entity_id)==='light');
-  const temps = all.filter(e => dom(e.entity_id)==='sensor' && e.attributes.device_class==='temperature' && !isNaN(+e.state));
+  const temps = all.filter(e => isRoomTemp(e) && !isNaN(+e.state));
   const alarms = all.filter(e => dom(e.entity_id)==='binary_sensor' && e.state==='on' && ['door','window','opening','moisture','smoke','gas'].includes(e.attributes.device_class)).length;
   return {
     lights: st.lights && val(st.lights)!=null ? val(st.lights) : `${lights.filter(l => l.state==='on').length}/${lights.length}`,

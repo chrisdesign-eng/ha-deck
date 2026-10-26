@@ -202,3 +202,12 @@
 .cw-grid{width:min(100%,calc((100dvh - 210px) * 16 / 9 + 12px));margin-inline:auto}
 .cw-grid:fullscreen{width:100%}
 .sh-it a.mini{color:var(--ink)}
+.vac-bat{height:4px;border-radius:99px;background:var(--track);overflow:hidden}
+.vac-bat i{display:block;height:100%;background:var(--ok);transform:scaleX(var(--b,0));transform-origin:left}
+.card.vac .btns .btn:disabled{opacity:.4;cursor:default}
+.card.vac.on{border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.card.vac.on .ic{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.card.vac.alert{border-color:color-mix(in srgb,var(--crit) 50%,transparent)}
+.card.humid.on{border-color:color-mix(in srgb,var(--ice) 40%,transparent)}
+.card.humid.on .ic{background:color-mix(in srgb,var(--ice) 16%,transparent);color:var(--ice)}
+.card.wh.on .ic{color:var(--heat);background:color-mix(in srgb,var(--heat) 14%,transparent)}

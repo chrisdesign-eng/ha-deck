@@ -1,6 +1,6 @@
 # 寓控中枢 HomeDeck 服务端
 
-版本：**2.1.5** · Node.js 20+ · Docker / 本地运行
+版本：**2.1.6** · Node.js 20+ · Docker / 本地运行
 
 给 Home Assistant 用的全屋控制面板：3D 户型、设备卡片、天气与空气、摄像头监控墙、门铃、智能管家、地震预警。适配电脑、iPad 和 iPhone，支持简体中文、繁體中文和 English。有两种用法：
 

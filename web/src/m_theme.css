@@ -40,22 +40,22 @@
 .grid{gap:10px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 @media (min-width:1600px){ .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))} }
 @media (max-width:1023px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media (max-width:699px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:699px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .card.wh,.card.vac,.card.cover{grid-column:1/-1} }
 .card{border-color:var(--line);box-shadow:none}
 .card .ic{border-radius:12px}
 .card .nm{font-size:14.5px}
 /* tiles: icon and switch on top, the name gets the full width underneath */
-.card.light .top,.card.switch .top,.card.fan .top{flex-wrap:wrap;row-gap:10px}
-.card.light .meta,.card.switch .meta,.card.fan .meta{order:3;flex-basis:100%}
-.card.light .sw,.card.switch .sw,.card.fan .sw{margin-left:auto}
-.card.light:not(.on),.card.switch:not(.on),.card.fan:not(.on),.card.climate:not(.on),.card.wh:not(.on),.card.media.paused{
+.card.light .top,.card.switch .top,.card.fan .top,.card.humid .top{flex-wrap:wrap;row-gap:10px}
+.card.light .meta,.card.switch .meta,.card.fan .meta,.card.humid .meta{order:3;flex-basis:100%}
+.card.light .sw,.card.switch .sw,.card.fan .sw,.card.humid .sw{margin-left:auto}
+.card.light:not(.on),.card.switch:not(.on),.card.fan:not(.on),.card.climate:not(.on),.card.wh:not(.on),.card.media.paused,.card.vac:not(.on):not(.alert),.card.humid:not(.on){
   background:transparent;border-color:var(--line-2)}
 :root[data-mode="day"] .card.light:not(.on),:root[data-mode="day"] .card.switch:not(.on),:root[data-mode="day"] .card.fan:not(.on),
-:root[data-mode="day"] .card.climate:not(.on),:root[data-mode="day"] .card.wh:not(.on),:root[data-mode="day"] .card.media.paused{
+:root[data-mode="day"] .card.climate:not(.on),:root[data-mode="day"] .card.wh:not(.on),:root[data-mode="day"] .card.media.paused,:root[data-mode="day"] .card.vac:not(.on):not(.alert),:root[data-mode="day"] .card.humid:not(.on){
   background:rgba(255,255,255,.28);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-.card.light:not(.on) .ic,.card.switch:not(.on) .ic,.card.fan:not(.on) .ic,.card.climate:not(.on) .ic,.card.wh:not(.on) .ic{
+.card.light:not(.on) .ic,.card.switch:not(.on) .ic,.card.fan:not(.on) .ic,.card.climate:not(.on) .ic,.card.wh:not(.on) .ic,.card.vac:not(.on):not(.alert) .ic,.card.humid:not(.on) .ic{
   background:transparent;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--dim)}
-.card.light:not(.on) .nm,.card.switch:not(.on) .nm,.card.fan:not(.on) .nm,.card.climate:not(.on) .nm,.card.wh:not(.on) .nm{color:var(--mute)}
+.card.light:not(.on) .nm,.card.switch:not(.on) .nm,.card.fan:not(.on) .nm,.card.climate:not(.on) .nm,.card.wh:not(.on) .nm,.card.vac:not(.on):not(.alert) .nm,.card.humid:not(.on) .nm{color:var(--mute)}
 /* on: filled, and the light's own colour carries further */
 .card.light.on{border-color:rgba(var(--g),calc(.3 + .45*var(--l)));
   background:radial-gradient(120% 90% at 0% 0%,rgba(var(--g),calc(.10 + .22*var(--l))),transparent 72%),var(--panel);
@@ -154,3 +154,18 @@ input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;b
   *,*::before,*::after{animation:none!important;transition:none!important}
   .scrim:not([hidden]),.toast:not([hidden]),.drawer:not([hidden]),.dock:not([hidden]){animation:fadeIn var(--motion-150) ease!important}
 }
+
+/* ---------- touch targets and minimum text size (ux-audit, WCAG 2.1 AA profile) ---------- */
+@media (pointer:coarse){
+  .card .btn,.card .chip,.card .step{min-height:44px}
+  .card .step{min-width:44px}
+  .card .chip{padding-inline:14px}
+  .card input[type=range]{height:44px}
+}
+.dial .c,.cam .live,.tank .tick span{font-size:12px}
+/* day mode: cards and scene buttons are solid with a 1px border instead of frosted glass (.ux-profile ban list) */
+:root[data-mode="day"] .card,:root[data-mode="day"] .scene{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:#fbfcfb}
+:root[data-mode="day"] .card.light:not(.on),:root[data-mode="day"] .card.switch:not(.on),:root[data-mode="day"] .card.fan:not(.on),
+:root[data-mode="day"] .card.climate:not(.on),:root[data-mode="day"] .card.wh:not(.on),:root[data-mode="day"] .card.media.paused,
+:root[data-mode="day"] .card.vac:not(.on):not(.alert),:root[data-mode="day"] .card.humid:not(.on){background-color:transparent}
+@media (min-width:1024px){ :root[data-mode="day"] .side > .widget{background:none} }
