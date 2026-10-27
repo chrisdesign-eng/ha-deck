@@ -1,57 +1,3 @@
-/* ---------------- more icons ---------------- */
-Object.assign(P, {
-  // everyday appliances (Lucide outlines)
-  vacuum:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M7 7.5h10"/>',
-  humid:'<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
-  washer:'<path d="M3 6h3M17 6h.01"/><rect width="18" height="20" x="3" y="2" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5"/>',
-  fridge:'<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 10h14M15 7v6"/>',
-  speaker:'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M12 6h.01"/><circle cx="12" cy="14" r="4"/><path d="M12 14h.01"/>',
-  shirt:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
-  alarm:'<path d="M12 2v2M4.9 4.9l1.4 1.4M19.1 4.9l-1.4 1.4"/><path d="M6 18v-5a6 6 0 0 1 12 0v5"/><path d="M4 22h16M4 18h16v4H4z"/>',
-  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
-  expand:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
-  shrink:'<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
-  monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
-  bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M8 4h8M9 13h.01M15 13h.01M9 17h6"/>',
-  camera:'<path d="M23 7l-7 5 7 5zM14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/>',
-  chart:'<path d="M3 3v18h18M7 15l4-4 3 3 5-6"/>',
-  cloud:'<path d="M17.5 19H8a5 5 0 1 1 1-9.9A6 6 0 0 1 20.7 12 3.5 3.5 0 0 1 17.5 19z"/>',
-  rain:'<path d="M17.5 15H8a5 5 0 1 1 1-9.9A6 6 0 0 1 20.7 8 3.5 3.5 0 0 1 17.5 15zM8 19l-1 2M12 19l-1 2M16 19l-1 2"/>',
-  storm:'<path d="M17.5 15H8a5 5 0 1 1 1-9.9A6 6 0 0 1 20.7 8 3.5 3.5 0 0 1 17.5 15zM13 15l-3 4h4l-3 4"/>',
-  fog:'<path d="M4 8h16M2 12h20M4 16h16M7 20h10"/>',
-  wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/>',
-  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
-  layers:'<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/>',
-  shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
-  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
-  key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9M16 7l3 3M14 9l2 2"/>',
-  db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
-  refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',
-  trash:'<path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/>',
-  edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',
-  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
-  send:'<path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/>',
-  x:'<path d="M6 6l12 12M18 6 6 18"/>',
-  layout:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 9h12"/>',
-  cpu:'<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>',
-  palette:'<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.9-9-7.9z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/>',
-  type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
-  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-  quake:'<path d="M2 12h4l2-6 3 12 3-9 2 3h6"/>',
-  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  code:'<path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>',
-  water:'<path d="M12 2s7 7.6 7 12.5A7 7 0 0 1 5 14.5C5 9.6 12 2 12 2zM9 15a3 3 0 0 0 3 3"/>',
-  power:'<path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"/>',
-  hub:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',
-  star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
-  logout:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l-5-5 5-5M5 12h11"/>',
-  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
-  pin:'<path d="M12 22s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
-  up2:'<path d="M12 19V5M5 12l7-7 7 7"/>', down2:'<path d="M12 5v14M19 12l-7 7-7-7"/>'
-});
-
 /* ---------------- config (v2): display, widgets, energy, cameras, pages … ---------------- */
 const DISPLAY0 = () => ({ bg:'weather', bgImage:'', bgDim:.45, scale:false, designWidth:1440, maxWidth:1680, side:'left', sideWidth:340, font:'m', perf:'balanced',
   saver:{ enabled:false, idle:120, mode:'clock', html:'', pos:'bl' }, debug:false, eventWall:false });
@@ -232,6 +178,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) star
 $('#aiBtn').innerHTML = ico('bot', 18);
 $('#bellBtn').insertAdjacentHTML('afterbegin', ico('bell', 18));
 $('#saverBtn').innerHTML = ico('monitor', 18);
+$('#openAdmin').innerHTML = ico('gear', 18);
 function syncFs(){ $('#fsBtn').innerHTML = ico(document.fullscreenElement ? 'shrink' : 'expand', 18); }
 syncFs(); document.addEventListener('fullscreenchange', syncFs);
 $('#fsBtn').addEventListener('click', () => {

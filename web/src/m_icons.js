@@ -45,7 +45,7 @@ renderScenes = (orig => () => {
 })(renderScenes);
 
 /* ---------- picker ---------- */
-const BUILTIN_ICONS = ['bulb','plug','fan','thermo','drop','bolt','curtain','tv','lock','unlock','motion','door','snow','sun','spark','home','moon','film','out','sofa','bed','pot','book','bath','tree','camera','water','power','cloud','wind','star','shield','monitor','bell','hub','globe','layers','chart','msg','pin','clock','key','cpu','bot','grid'];
+const BUILTIN_ICONS = ['bulb','plug','fan','thermo','drop','bolt','curtain','tv','lock','unlock','motion','door','snow','sun','spark','home','moon','film','out','sofa','bed','pot','book','bath','tree','camera','water','heater','vacuum','washer','fridge','speaker','shirt','humid','alarm','power','cloud','wind','star','shield','monitor','bell','hub','globe','layers','chart','msg','pin','clock','key','cpu','bot','grid'];
 function openIconPicker(id){
   const e = S.entities[id]; if (!e) return;
   const two = ['light','switch','fan','input_boolean','lock','cover','media_player','climate','water_heater'].includes(dom(id));

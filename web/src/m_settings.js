@@ -10,7 +10,6 @@ const ST_SECTIONS = [
   ['ai', '智能管家', 'bot', 'AI 模型、语音设备接口与消息机器人'],
   ['system', '系统设置', 'gear', '服务器节点、账号与安全、语言、备份与更新']
 ];
-P.gear = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
 S.stSec = 'display'; S.adminUnlocked = false; S.draft = null;
 const MEMBER_SECTIONS = ['display', 'system'];
 
@@ -183,7 +182,7 @@ function stPanel(){
      <p class="note">SketchUp、Blender、3ds Max、酷家乐都能导出 glTF/GLB。导出前尽量减面、压缩贴图，平板上会更流畅。</p>`);
   // floating cards
   const fl = S.cfg.widgets.filter(w => w.place==='float');
-  const floating = G('hub', '浮动图层', '叠加在户型图上的卡片，用来钉住关键信息或场景按钮。在编辑模式下可以拖动位置。',
+  const floating = G('float', '浮动图层', '叠加在户型图上的卡片，用来钉住关键信息或场景按钮。在编辑模式下可以拖动位置。',
     fl.length ? `<div class="ad-list">${fl.map(w => `<div class="ad-row"><span class="ad-ic">${ico(w.type==='code' ? 'code' : WIDGETS[w.type]?.icon || 'grid',16)}</span><div class="ad-col"><b style="font-weight:500">${esc(wName(w))}</b><small>${esc(S.floors.find(f => f.id===w.floor)?.name || '所有楼层')}，位置 X ${w.x ?? 70}% / Y ${w.y ?? 70}%</small></div><button class="mini" type="button" data-wedit="${esc(w.id)}">编辑</button><button class="mini danger" type="button" data-wdel="${esc(w.id)}">删除</button></div>`).join('')}</div>` : '<p class="note">还没有浮动卡片。</p>',
     `<div class="st-hbs"><select id="floatType" aria-label="卡片类型">${['code','weather','air','forecast','energy','quick','cameras','events'].map(t => opt(t, t==='code' ? '自定义卡片（HTML）' : WIDGETS[t].name, 'code')).join('')}</select><button class="primary st-hb" type="button" data-float-add>${ico('plus',15)}添加浮动卡片</button></div>`);
   // sidebar widgets

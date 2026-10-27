@@ -1,6 +1,6 @@
 # 寓控中枢 HomeDeck 服务端
 
-版本：**2.1.8** · Node.js 20+ · Docker / 本地运行
+版本：**2.1.9** · Node.js 20+ · Docker / 本地运行
 
 给 Home Assistant 用的全屋控制面板：3D 户型、设备卡片、天气与空气、摄像头监控墙、门铃、智能管家、地震预警。适配电脑、iPad 和 iPhone，支持简体中文、繁體中文和 English。有两种用法：
 
@@ -255,6 +255,7 @@ MCP 工具：`home_command`（一句中文指令）、`list_devices`、`get_stat
 
 - [three.js](https://threejs.org/)（MIT）
 - [hls.js](https://github.com/video-dev/hls.js)（Apache-2.0）
+- [Lucide](https://lucide.dev/) 图标（ISC，其中来自 Feather 的部分为 MIT；许可证全文在 `web/src/deck.html` 图标表上方）
 - [OpenCC](https://github.com/BYVoid/OpenCC) / opencc-js（Apache-2.0，仅构建时使用）
 - 地震预警数据来自 [Wolfx](https://wolfx.jp/) 和 USGS
 
