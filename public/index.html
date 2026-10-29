@@ -2649,60 +2649,43 @@ S.plan = null; S.view = { rx:46, rz:-10 }; S.edit = false; S.dock = null; S.mode
 S.themePref = store.get('aura_theme') || 'day';
 
 /* bumped whenever the bundled 3D model changes, so positions saved for another model are not reused.
-   v1 and v3 share one floor plan (the reference house); v2 was the plainer house_3d model of 2.3.0. */
-const BUILTIN_V = 3;
-const builtinFits = v => (v || 1) !== 2;
-const DEMO_PLAN = () => ({ v:1, w:PW, h:720, image:null, hide:[],
+   v4 is the furnished house_3d plan; v2 had the same floor plan without furniture; v1 and v3 were the reference house. */
+const BUILTIN_V = 4;
+const builtinFits = v => v===2 || v===BUILTIN_V;
+// device positions on the bundled house (metres; x to the right, z towards the front, y up). See web/tools/make-house.py.
+const DEMO_POS3 = {
+  'light.living_main':[4.8,1.6,3.3],'light.living_strip':[4.3,.9,6.25],'climate.living_ac':[4.1,1.75,.25],'media_player.living_tv':[3.1,1.05,3.3],'cover.living_curtain':[4.8,1.3,.15],
+  'media_player.living_speaker':[3.25,.8,4.1],'fan.living_fresh_air':[6.0,1.7,.7],'vacuum.robot':[3.45,.2,5.85],
+  'light.bedroom_ceiling':[8.2,1.6,1.9],'light.bedside':[9.25,.85,.78],'climate.bedroom_ac':[8.3,1.75,.25],'fan.bedroom_purifier':[7.65,.75,3.45],'cover.bedroom_curtain':[8.15,1.3,.15],
+  'humidifier.bedroom':[8.8,.55,3.45],'binary_sensor.bedroom_window':[7.5,1.3,.12],
+  'light.kitchen':[1.6,1.6,1.9],'switch.kitchen_kettle':[.45,1.05,.4],'switch.dishwasher':[2.0,.5,.45],'switch.rice_cooker':[.4,1.05,1.2],'binary_sensor.kitchen_gas':[1.0,1.5,.15],
+  'light.study_desk':[.45,1.15,4.8],'switch.study_monitor':[.2,1.25,5.4],
+  'light.guest':[8.2,1.6,5.4],
+  'light.kids':[10.9,1.6,1.6],'light.kids_night':[11.9,.85,2.55],'climate.kids_ac':[10.75,1.75,.25],
+  'light.bath':[11.4,1.6,5.2],'water_heater.bath':[10.97,1.3,5.3],'switch.bath_heater':[11.5,1.7,5.9],'fan.bath_exhaust':[12.05,1.7,6.8],'binary_sensor.bath_leak':[11.3,.15,5.9],
+  'lock.front_door':[10.4,1.0,9.7],'binary_sensor.front_door':[9.85,1.5,9.7],'binary_sensor.entry_motion':[10.1,1.6,8.0],'light.entry':[10.1,1.6,8.9],'camera.front_door':[9.8,1.7,9.55],
+  'cover.clothes_rack':[4.8,1.6,9.27],'switch.washer':[.6,.95,8.25],'switch.dryer':[1.3,.95,8.25],'light.balcony':[6.5,1.6,8.8]
+};
+const DEMO_PX = 81;   // 2D plan pixels per metre, so the flat plan matches the 3D one
+const DEMO_PLAN = () => ({ v:1, w:PW, h:800, image:null, hide:[],
   rooms:[
-    {key:'guest',name:'次卧',x:0,y:0,w:280,h:300,floor:'wood'},
-    {key:'kitchen',x:280,y:0,w:240,h:190},
-    {key:'entry',x:520,y:0,w:180,h:190},
-    {key:'bath',name:'卫生间',x:700,y:0,w:300,h:210},
-    {key:'study',x:0,y:300,w:280,h:340,floor:'wood'},
-    {key:'living',x:280,y:190,w:420,h:450},
-    {key:'bedroom',x:700,y:210,w:300,h:430,floor:'wood'},
-    {key:'balcony',name:'阳台',x:320,y:640,w:340,h:80}
+    {key:'kitchen',x:0,y:0,w:235,h:308},
+    {key:'study',x:0,y:308,w:235,h:324,floor:'wood'},
+    {key:'living',x:235,y:0,w:308,h:632},
+    {key:'bedroom',x:543,y:0,w:235,h:308,floor:'wood'},
+    {key:'guest',name:'次卧',x:543,y:308,w:235,h:324,floor:'wood'},
+    {key:'kids',name:'儿童房',x:778,y:0,w:218,h:308,floor:'wood'},
+    {key:'bath',name:'卫生间',x:871,y:308,w:125,h:292},
+    {key:'entry',x:778,y:600,w:218,h:194},
+    {key:'balcony',name:'阳台',x:0,y:632,w:778,h:162}
   ],
-  furn:[
-    [40,50,150,170,18,'bed'],[200,52,36,36,22,'wood'],[236,110,34,176,48,'wood'],
-    [292,12,216,44,30,'marble'],[292,60,44,60,58,'white'],[360,110,120,44,30,'wood'],
-    [660,14,32,150,44,'wood'],[560,110,80,56,1,'rug'],
-    [712,12,120,40,28,'marble'],[880,14,108,62,20,'white'],[850,150,34,44,16,'white'],
-    [420,214,150,80,22,'marble'],[430,360,220,230,1,'rug'],[620,370,66,210,22,'sofa'],[508,420,80,120,14,'marble'],
-    [436,380,56,56,22,'sofa'],[436,520,56,56,22,'sofa'],[292,380,30,190,18,'wood'],[300,400,6,150,64,'tv'],
-    [712,222,40,200,52,'wood'],[780,420,160,200,20,'bed'],[742,424,34,34,22,'wood'],[946,424,34,34,22,'wood'],
-    [12,312,36,190,52,'wood'],[60,578,190,50,26,'wood'],[130,524,44,44,16,'sofa'],
-    [380,660,44,44,30,'plant'],[560,660,44,44,30,'plant']
-  ],
-  pos:{
-    'light.living_main':[500,320],'light.living_strip':[650,600],'climate.living_ac':[360,320],'media_player.living_tv':[340,470],'cover.living_curtain':[470,620],
-    'light.bedroom_ceiling':[860,340],'light.bedside':[962,452],'climate.bedroom_ac':[850,250],'fan.bedroom_purifier':[730,600],'cover.bedroom_curtain':[900,620],
-    'light.kitchen':[400,150],'switch.kitchen_kettle':[318,100],'switch.dishwasher':[480,100],
-    'light.study_desk':[150,598],'switch.study_monitor':[220,548],
-    'lock.front_door':[640,170],'binary_sensor.front_door':[580,170],'binary_sensor.entry_motion':[650,100],'light.entry':[575,100],
-    'media_player.living_speaker':[330,420],'fan.living_fresh_air':[600,230],'vacuum.robot':[560,560],'humidifier.bedroom':[740,520],'binary_sensor.bedroom_window':[960,620],
-    'light.guest':[140,150],'switch.rice_cooker':[360,100],'binary_sensor.kitchen_gas':[500,40],'camera.front_door':[540,30],
-    'light.bath':[850,60],'water_heater.bath':[960,40],'switch.bath_heater':[780,60],'fan.bath_exhaust':[920,120],'binary_sensor.bath_leak':[760,170],
-    'cover.clothes_rack':[490,670],'switch.washer':[360,680],'switch.dryer':[410,680],'light.balcony':[620,680]
-  },
+  furn:[],
+  pos: Object.fromEntries(Object.entries(DEMO_POS3).map(([k,p]) => [k, [Math.round(p[0]*DEMO_PX), Math.round(p[2]*DEMO_PX)]])),
   model: document.getElementById('lib-model') && document.getElementById('lib-model').textContent.trim() ? { src:'builtin', up:'auto' } : null,
-  // 3D positions on the bundled reference house (metres; x to the right, z towards the viewer, y up)
-  pos3:{
-    'light.living_main':[8.6,1.6,-3.0],'light.living_strip':[10.7,1.05,-4.4],'climate.living_ac':[9.6,2.0,-5.7],'media_player.living_tv':[6.5,1.15,-3.2],'cover.living_curtain':[8.25,1.05,-0.9],
-    'light.bedroom_ceiling':[13.85,1.6,-2.6],'light.bedside':[15.17,.85,-3.97],'climate.bedroom_ac':[15.5,2.0,-1.9],'fan.bedroom_purifier':[12.1,.75,-1.4],'cover.bedroom_curtain':[13.5,1.05,-.9],
-    'light.kitchen':[5.2,1.6,-8.5],'switch.kitchen_kettle':[4.1,1.2,-10.3],'switch.dishwasher':[6.4,1.2,-10.3],
-    'light.study_desk':[4.4,1.2,-1.1],'switch.study_monitor':[5.4,1.2,-3.07],
-    'lock.front_door':[.2,1.15,-6.7],'binary_sensor.front_door':[.2,1.15,-5.2],'binary_sensor.entry_motion':[2.3,1.6,-6.9],'light.entry':[2.3,1.6,-5.2],
-    'media_player.living_speaker':[6.6,.9,-4.4],'fan.living_fresh_air':[10.2,2.1,-2.2],'vacuum.robot':[9.8,.25,-1.6],
-    'humidifier.bedroom':[12.6,.7,-2.2],'binary_sensor.bedroom_window':[14.6,1.3,-.9],
-    'light.kids':[13.8,1.6,-10.8],'light.kids_night':[14.6,.8,-11.6],'climate.kids_ac':[15.2,2.0,-9.9],'light.guest':[2.0,1.6,-9.6],
-    'switch.rice_cooker':[5.0,1.2,-10.3],'binary_sensor.kitchen_gas':[6.0,2.0,-8.4],'camera.front_door':[.3,2.0,-6.2],
-    'light.bath':[13.6,1.6,-6.4],'water_heater.bath':[14.8,1.6,-7.2],'switch.bath_heater':[13.0,2.1,-6.0],'fan.bath_exhaust':[14.2,2.1,-5.8],'binary_sensor.bath_leak':[13.2,.2,-6.9],
-    'cover.clothes_rack':[8.2,2.0,1.4],'switch.washer':[6.8,.6,1.8],'switch.dryer':[7.4,.6,1.8],'light.balcony':[9.4,1.8,1.6]
-  },
+  pos3: JSON.parse(JSON.stringify(DEMO_POS3)),
   rooms3:{
-    living:{p:[8.6,0,-3.0]}, bedroom:{p:[13.85,0,-3.1]}, kitchen:{p:[5.2,0,-9.4]}, study:{p:[2.6,0,-2.6]}, entry:{p:[1.3,0,-6.0]},
-    guest:{p:[2.0,0,-9.6],name:'次卧'}, bath:{p:[13.6,0,-6.4],name:'卫生间'}, kids:{p:[13.8,0,-10.8],name:'儿童房'}, bath2:{p:[10.5,0,-10.1],name:'公卫'}, balcony:{p:[8.2,0,1.6],name:'阳台'}
+    living:{p:[4.2,0,5.3]}, bedroom:{p:[8.0,0,3.3]}, kitchen:{p:[1.9,0,1.5]}, study:{p:[1.6,0,6.4]}, entry:{p:[10.1,0,8.6]},
+    guest:{p:[8.2,0,6.5],name:'次卧'}, bath:{p:[11.4,0,6.8],name:'卫生间'}, kids:{p:[10.8,0,3.0],name:'儿童房'}, balcony:{p:[2.2,0,8.9],name:'阳台'}
   },
   builtinV:BUILTIN_V
 });
@@ -2726,10 +2709,10 @@ async function loadPlan(){
   floors.forEach(f => {
     const pl = f.plan; if ((pl.builtinV || 1) === BUILTIN_V) return;
     migrated = true;
-    if (builtinFits(pl.builtinV)){ pl.builtinV = BUILTIN_V; return; }
+    if ((S.live || SRV.on) && builtinFits(pl.builtinV)){ pl.builtinV = BUILTIN_V; return; }   // the demo always takes the new layout
     if (pl.models3) delete pl.models3.builtin;
     if (pl.model && pl.model.src==='builtin'){
-      if (!S.live && !SRV.on){ const d = DEMO_PLAN(); pl.pos3 = d.pos3; pl.rooms3 = d.rooms3; }
+      if (!S.live && !SRV.on){ const d = DEMO_PLAN(); Object.assign(pl, { rooms:d.rooms, furn:d.furn, pos:d.pos, h:d.h, pos3:d.pos3, rooms3:d.rooms3 }); }
       else { pl.pos3 = {}; pl.rooms3 = {}; }
     }
     pl.builtinV = BUILTIN_V;
@@ -3439,7 +3422,7 @@ $('#themeBtn').addEventListener('click', () => {
 /* ---------------- server mode (寓控服务端) ----------------
    When the page is served by ha-deck-server, it logs in with an account, talks to HA through the
    server's relay (the HA token stays on the server) and stores everything on the server. */
-const DECK_VERSION = '2.3.1';
+const DECK_VERSION = '2.4.0';
 const SRV = { on:false, user:null, version:'', deck:null, models:null, status:null };
 const isAdmin = () => !SRV.on || SRV.user?.role === 'admin';
 

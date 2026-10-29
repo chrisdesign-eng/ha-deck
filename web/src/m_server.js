@@ -1,7 +1,7 @@
 /* ---------------- server mode (寓控服务端) ----------------
    When the page is served by ha-deck-server, it logs in with an account, talks to HA through the
    server's relay (the HA token stays on the server) and stores everything on the server. */
-const DECK_VERSION = '2.3.1';
+const DECK_VERSION = '2.4.0';
 const SRV = { on:false, user:null, version:'', deck:null, models:null, status:null };
 const isAdmin = () => !SRV.on || SRV.user?.role === 'admin';
 
