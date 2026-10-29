@@ -1,6 +1,6 @@
 # 寓控中枢 HomeDeck 服务端
 
-版本：**2.2.2** · Node.js 20+ · Docker / 本地运行
+版本：**2.3.0** · Node.js 20+ · Docker / 本地运行
 
 给 Home Assistant 用的全屋控制面板：3D 户型、设备卡片、天气与空气、摄像头监控墙、门铃、智能管家、地震预警。适配电脑、iPad 和 iPhone，支持简体中文、繁體中文和 English。有两种用法：
 
@@ -41,7 +41,7 @@ npm run test:e2e
 npm run build:web
 ```
 
-构建会更新 `public/index.html`（服务端页面）和 `standalone/ha-deck.html`（单文件版），并生成预览用的 `web/ha-deck.html`（不提交）。界面里新增中文文字后，构建会列出 `en.tsv` 里还缺的英文翻译。第三方库（three.js、hls.js）、示例户型和图标放在 `public/vendor/`，两个版本共用。
+构建会更新 `public/index.html`（服务端页面）和 `standalone/ha-deck.html`（单文件版），并生成预览用的 `web/ha-deck.html`（不提交）。界面里新增中文文字后，构建会列出 `en.tsv` 里还缺的英文翻译。第三方库（three.js、hls.js）、示例户型和图标放在 `public/vendor/`，两个版本共用。自带的 3D 户型 `public/vendor/sample.glb` 由 `web/tools/cut-walls.py` 从原始模型生成（把整高的墙截到 1.1–1.2 米并调浅），换户型时先跑这个脚本，再跑 `python3 web/build.py`。
 
 ## 仓库与数据
 

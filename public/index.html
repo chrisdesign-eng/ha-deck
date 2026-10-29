@@ -2648,6 +2648,8 @@ const HINT = '拖动可旋转，点设备开关，长按查看详情';
 S.plan = null; S.view = { rx:46, rz:-10 }; S.edit = false; S.dock = null; S.mode = null;
 S.themePref = store.get('aura_theme') || 'day';
 
+/* bumped whenever the bundled 3D model changes, so positions saved for the old model are not reused */
+const BUILTIN_V = 2;
 const DEMO_PLAN = () => ({ v:1, w:PW, h:720, image:null, hide:[],
   rooms:[
     {key:'guest',name:'次卧',x:0,y:0,w:280,h:300,floor:'wood'},
@@ -2682,23 +2684,26 @@ const DEMO_PLAN = () => ({ v:1, w:PW, h:720, image:null, hide:[],
     'cover.clothes_rack':[490,670],'switch.washer':[360,680],'switch.dryer':[410,680],'light.balcony':[620,680]
   },
   model: document.getElementById('lib-model') && document.getElementById('lib-model').textContent.trim() ? { src:'builtin', up:'auto' } : null,
+  // 3D positions on the bundled house model (metres; x to the right, z towards the viewer, y up).
+  // Rooms: room1 厨房, room2 书房, living 客厅, living_entrance 玄关, room3 主卧, room4 次卧, room5 儿童房, bath 卫生间, balcony 阳台, stair 楼梯
   pos3:{
-    'light.living_main':[8.6,1.6,-3.0],'light.living_strip':[10.7,1.05,-4.4],'climate.living_ac':[9.6,2.0,-5.7],'media_player.living_tv':[6.5,1.15,-3.2],'cover.living_curtain':[8.25,1.05,-0.9],
-    'light.bedroom_ceiling':[13.85,1.6,-2.6],'light.bedside':[15.17,.85,-3.97],'climate.bedroom_ac':[15.5,2.0,-1.9],'fan.bedroom_purifier':[12.1,.75,-1.4],'cover.bedroom_curtain':[13.5,1.05,-.9],
-    'light.kitchen':[5.2,1.6,-8.5],'switch.kitchen_kettle':[4.1,1.2,-10.3],'switch.dishwasher':[6.4,1.2,-10.3],
-    'light.study_desk':[4.4,1.2,-1.1],'switch.study_monitor':[5.4,1.2,-3.07],
-    'lock.front_door':[.2,1.15,-6.7],'binary_sensor.front_door':[.2,1.15,-5.2],'binary_sensor.entry_motion':[2.3,1.6,-6.9],'light.entry':[2.3,1.6,-5.2],
-    'media_player.living_speaker':[6.6,.9,-4.4],'fan.living_fresh_air':[10.2,2.1,-2.2],'vacuum.robot':[9.8,.25,-1.6],
-    'humidifier.bedroom':[12.6,.7,-2.2],'binary_sensor.bedroom_window':[14.6,1.3,-.9],
-    'light.kids':[13.8,1.6,-10.8],'light.kids_night':[14.6,.8,-11.6],'climate.kids_ac':[15.2,2.0,-9.9],'light.guest':[2.0,1.6,-9.6],
-    'switch.rice_cooker':[5.0,1.2,-10.3],'binary_sensor.kitchen_gas':[6.0,2.0,-8.4],'camera.front_door':[.3,2.0,-6.2],
-    'light.bath':[13.6,1.6,-6.4],'water_heater.bath':[14.8,1.6,-7.2],'switch.bath_heater':[13.0,2.1,-6.0],'fan.bath_exhaust':[14.2,2.1,-5.8],'binary_sensor.bath_leak':[13.2,.2,-6.9],
-    'cover.clothes_rack':[8.2,2.0,1.4],'switch.washer':[6.8,.6,1.8],'switch.dryer':[7.4,.6,1.8],'light.balcony':[9.4,1.8,1.6]
+    'light.living_main':[4.8,1.6,3.0],'light.living_strip':[6.2,1.0,5.6],'climate.living_ac':[4.0,2.0,0.35],'media_player.living_tv':[3.15,1.1,3.0],'cover.living_curtain':[5.6,1.0,6.3],
+    'light.bedroom_ceiling':[8.15,1.6,1.9],'light.bedside':[9.2,.85,1.2],'climate.bedroom_ac':[8.2,2.0,.3],'fan.bedroom_purifier':[7.0,.75,3.3],'cover.bedroom_curtain':[8.9,1.0,.25],
+    'light.kitchen':[1.45,1.6,1.9],'switch.kitchen_kettle':[.5,1.0,.6],'switch.dishwasher':[2.4,1.0,.6],
+    'light.study_desk':[.8,1.1,6.8],'switch.study_monitor':[1.7,1.1,7.3],
+    'lock.front_door':[3.2,1.1,7.5],'binary_sensor.front_door':[3.7,1.1,7.6],'binary_sensor.entry_motion':[5.9,1.6,7.0],'light.entry':[4.8,1.6,7.15],
+    'media_player.living_speaker':[3.3,.9,4.6],'fan.living_fresh_air':[6.3,2.1,1.0],'vacuum.robot':[6.1,.25,4.9],
+    'humidifier.bedroom':[9.3,.7,3.2],'binary_sensor.bedroom_window':[7.4,1.3,.25],
+    'light.kids':[10.95,1.6,1.9],'light.kids_night':[12.0,.8,3.2],'climate.kids_ac':[11.0,2.0,.3],'light.guest':[8.15,1.6,5.8],
+    'switch.rice_cooker':[.5,1.0,1.8],'binary_sensor.kitchen_gas':[1.5,2.0,.3],'camera.front_door':[3.1,2.0,7.0],
+    'light.bath':[11.5,1.6,5.0],'water_heater.bath':[12.0,1.6,4.2],'switch.bath_heater':[11.2,2.1,5.9],'fan.bath_exhaust':[12.0,2.1,6.6],'binary_sensor.bath_leak':[11.2,.2,7.0],
+    'cover.clothes_rack':[4.8,2.0,8.8],'switch.washer':[1.0,.6,9.2],'switch.dryer':[1.8,.6,9.2],'light.balcony':[7.6,1.8,8.8]
   },
   rooms3:{
-    living:{p:[8.6,0,-3.0]}, bedroom:{p:[13.85,0,-3.1]}, kitchen:{p:[5.2,0,-9.4]}, study:{p:[2.6,0,-2.6]}, entry:{p:[1.3,0,-6.0]},
-    guest:{p:[2.0,0,-9.6],name:'次卧'}, bath:{p:[13.6,0,-6.4],name:'卫生间'}, kids:{p:[13.8,0,-10.8],name:'儿童房'}, bath2:{p:[10.5,0,-10.1],name:'公卫'}, balcony:{p:[8.2,0,1.6],name:'阳台'}
-  }
+    living:{p:[4.8,0,4.3]}, bedroom:{p:[8.15,0,2.9]}, kitchen:{p:[1.45,0,2.9]}, study:{p:[1.45,0,6.6]}, entry:{p:[4.8,0,7.3]},
+    guest:{p:[8.15,0,6.6],name:'次卧'}, bath:{p:[11.5,0,6.4],name:'卫生间'}, kids:{p:[10.95,0,2.9],name:'儿童房'}, balcony:{p:[3.0,0,9.1],name:'阳台'}, stair:{p:[10.95,0,8.6],name:'楼梯'}
+  },
+  builtinV:BUILTIN_V
 });
 
 function planKey(){ return SRV.on ? 'aura_plan_srv' : S.live ? 'aura_plan_live' : 'aura_plan_demo'; }
@@ -2715,6 +2720,18 @@ async function loadPlan(){
   else if (p && Array.isArray(p.rooms)) floors = [{ id:'f1', name:'1F', areas:[], stats:{}, plan:p }];          // older single-floor layout
   else floors = [{ id:'f1', name:'1F', areas:[], stats:{}, plan:(S.live || SRV.on) ? autoPlan() : DEMO_PLAN() }];
   floors.forEach(f => { f.areas ||= []; f.stats ||= {}; normPlan(f.plan); });
+  // the bundled model changed: positions saved for the old one would float in the wrong rooms
+  let migrated = false;
+  floors.forEach(f => {
+    const pl = f.plan; if ((pl.builtinV || 1) >= BUILTIN_V) return;
+    migrated = true;
+    if (pl.models3) delete pl.models3.builtin;
+    if (pl.model && pl.model.src==='builtin'){
+      if (!S.live && !SRV.on){ const d = DEMO_PLAN(); pl.pos3 = d.pos3; pl.rooms3 = d.rooms3; }
+      else { pl.pos3 = {}; pl.rooms3 = {}; }
+    }
+    pl.builtinV = BUILTIN_V;
+  });
   if (!S.live && !SRV.on){   // demo layouts saved by an older version: place devices added since then
     const d = DEMO_PLAN(), pl = floors[0].plan;
     for (const [m, src] of [['pos', d.pos], ['pos3', d.pos3]]) for (const k in src) if (!(k in pl[m]) && !pl.hide.includes(k)) pl[m][k] = src[k];
@@ -2724,6 +2741,7 @@ async function loadPlan(){
   S.floorId = floors.some(f => f.id===want) ? want : floors[0].id;
   S.plan = floors.find(f => f.id===S.floorId).plan;
   S.dock = null; $('#dock').hidden = true; buildPlan(); renderFloors();
+  if (migrated) savePlan();
 }
 function switchFloor(id){
   const f = S.floors.find(f => f.id===id); if (!f || id===S.floorId) return;
@@ -2745,7 +2763,7 @@ function autoPlan(h){
   const list = rooms().filter(r => r.key!=='_none');
   const n = Math.max(1, list.length), cols = Math.ceil(Math.sqrt(n*1.3)), rowsN = Math.ceil(n/cols);
   const H = h || 640, cw = PW/cols, ch = H/rowsN;
-  return { v:1, w:PW, h:H, image:null, hide:[], furn:[], pos:{},
+  return { v:1, w:PW, h:H, image:null, hide:[], furn:[], pos:{}, builtinV:BUILTIN_V,
     rooms: list.map((r,i) => ({ key:r.key, x:Math.round((i%cols)*cw), y:Math.round(Math.floor(i/cols)*ch), w:Math.round(cw), h:Math.round(ch) })) };
 }
 const rName = r => S.cfg.roomNames[r.key] || S.areaNames[r.key] || r.name || r.key;
@@ -3417,7 +3435,7 @@ $('#themeBtn').addEventListener('click', () => {
 /* ---------------- server mode (寓控服务端) ----------------
    When the page is served by ha-deck-server, it logs in with an account, talks to HA through the
    server's relay (the HA token stays on the server) and stores everything on the server. */
-const DECK_VERSION = '2.2.2';
+const DECK_VERSION = '2.3.0';
 const SRV = { on:false, user:null, version:'', deck:null, models:null, status:null };
 const isAdmin = () => !SRV.on || SRV.user?.role === 'admin';
 
@@ -5440,7 +5458,7 @@ function saverTick(d){
 /* ---------------- 繁體中文 ----------------
    The maps below are generated at build time with OpenCC (简→繁) from the characters and
    phrases this page actually uses. Text from Home Assistant is converted character by character. */
-const S2T_CHARS = {"枢": "樞", "灯": "燈", "关": "關", "闭": "閉", "页": "頁", "开": "開", "设": "設", "进": "進", "换": "換", "当": "當", "显": "顯", "数": "數", "据": "據", "拟": "擬", "连": "連", "户": "戶", "来": "來", "导": "導", "图": "圖", "简": "簡", "从": "從", "载": "載", "动": "動", "识": "識", "别": "別", "轴": "軸", "备": "備", "隐": "隱", "间": "間", "复": "復", "视": "視", "编": "編", "辑": "輯", "转": "轉", "点": "點", "长": "長", "详": "詳", "录": "錄", "码": "碼", "输": "輸", "后": "後", "里": "裡", "写": "寫", "访": "訪", "问": "問", "个": "個", "资": "資", "签": "籤", "证": "證", "书": "書", "类": "類", "厅": "廳", "调": "調", "执": "執", "观": "觀", "现": "現", "说": "說", "么": "麼", "对": "對", "语": "語", "发": "發", "卧": "臥", "厨": "廚", "办": "辦", "门": "門", "卫": "衛", "阳": "陽", "台": "臺", "园": "園", "儿": "兒", "围": "圍", "带": "帶", "电": "電", "帘": "簾", "温": "溫", "湿": "溼", "顶": "頂", "头": "頭", "气": "氣", "净": "淨", "壶": "壺", "机": "機", "护": "護", "锁": "鎖", "体": "體", "单": "單", "风": "風", "统": "統", "扫": "掃", "标": "標", "准": "準", "静": "靜", "强": "強", "饭": "飯", "报": "報", "热": "熱", "干": "幹", "摄": "攝", "离": "離", "云": "雲", "阴": "陰", "雾": "霧", "异": "異", "暂": "暫", "确": "確", "认": "認", "击": "擊", "烟": "煙", "泄": "洩", "触": "觸", "无": "無", "启": "啟", "线": "線", "这": "這", "还": "還", "没": "沒", "区": "區", "检": "檢", "权": "權", "着": "著", "传": "傳", "内": "內", "实": "實", "时": "時", "运": "運", "败": "敗", "际": "際", "节": "節", "场": "場", "请": "請", "浏": "瀏", "览": "覽", "许": "許", "过": "過", "绝": "絕", "创": "創", "读": "讀", "错": "錯", "误": "誤", "务": "務", "联": "聯", "员": "員", "预": "預", "会": "會", "拦": "攔", "脚": "腳", "组": "組", "义": "義", "环": "環", "颜": "顏", "边": "邊", "钟": "鍾", "墙": "牆", "远": "遠", "弹": "彈", "丝": "絲", "记": "記", "画": "畫", "键": "鍵", "盏": "盞", "状": "狀", "态": "態", "称": "稱", "变": "變", "监": "監", "听": "聽", "绘": "繪", "帧": "幀", "适": "適", "盖": "蓋", "挡": "擋", "层": "層", "应": "應", "仅": "僅", "张": "張", "冻": "凍", "锅": "鍋", "脑": "腦", "响": "響", "鱼": "魚", "处": "處", "双": "雙", "滚": "滾", "轮": "輪", "缩": "縮", "并": "並", "摆": "擺", "决": "決", "镜": "鏡", "让": "讓", "虚": "虛", "圆": "圓", "范": "範", "选": "選", "择": "擇", "试": "試", "齐": "齊", "删": "刪", "库": "庫", "网": "網", "络": "絡", "样": "樣", "为": "為", "软": "軟", "减": "減", "压": "壓", "贴": "貼", "储": "儲", "随": "隨", "账": "賬", "号": "號", "给": "給", "两": "兩", "钮": "鈕", "获": "獲", "铃": "鈴", "与": "與", "楼": "樓", "侧": "側", "栏": "欄", "级": "級", "独": "獨", "终": "終", "纯": "純", "较": "較", "计": "計", "宽": "寬", "蓝": "藍", "罗": "羅", "兰": "蘭", "樱": "櫻", "继": "繼", "续": "續", "划": "劃", "该": "該", "荐": "薦", "块": "塊", "乐": "樂", "尽": "盡", "畅": "暢", "叠": "疊", "钉": "釘", "顺": "順", "占": "佔", "满": "滿", "测": "測", "频": "頻", "质": "質", "则": "則", "产": "產", "于": "於", "趋": "趨", "势": "勢", "优": "優", "见": "見", "国": "國", "装": "裝", "余": "餘", "额": "額", "总": "總", "价": "價", "历": "歷", "们": "們", "华": "華", "丽": "麗", "极": "極", "庆": "慶", "达": "達", "条": "條", "纬": "緯", "经": "經", "觉": "覺", "紧": "緊", "断": "斷", "滤": "濾", "询": "詢", "众": "眾", "题": "題", "业": "業", "规": "規", "却": "卻", "弃": "棄", "杂": "雜", "话": "話", "谨": "謹", "补": "補", "钥": "鑰", "旧": "舊", "验": "驗", "凭": "憑", "夹": "夾", "稳": "穩", "严": "嚴", "尝": "嘗", "迁": "遷", "议": "議", "种": "種", "帮": "幫", "仓": "倉", "项": "項", "构": "構", "丢": "丟", "欢": "歡", "链": "鏈", "轻": "輕", "东": "東", "费": "費", "横": "橫", "坚": "堅", "颈": "頸", "悬": "懸", "挂": "掛", "参": "參", "麦": "麥", "车": "車"};
+const S2T_CHARS = {"枢": "樞", "灯": "燈", "关": "關", "闭": "閉", "页": "頁", "开": "開", "设": "設", "进": "進", "换": "換", "当": "當", "显": "顯", "数": "數", "据": "據", "拟": "擬", "连": "連", "户": "戶", "来": "來", "导": "導", "图": "圖", "简": "簡", "从": "從", "载": "載", "动": "動", "识": "識", "别": "別", "轴": "軸", "备": "備", "隐": "隱", "间": "間", "复": "復", "视": "視", "编": "編", "辑": "輯", "转": "轉", "点": "點", "长": "長", "详": "詳", "录": "錄", "码": "碼", "输": "輸", "后": "後", "里": "裡", "写": "寫", "访": "訪", "问": "問", "个": "個", "资": "資", "签": "籤", "证": "證", "书": "書", "类": "類", "厅": "廳", "调": "調", "执": "執", "观": "觀", "现": "現", "说": "說", "么": "麼", "对": "對", "语": "語", "发": "發", "卧": "臥", "厨": "廚", "办": "辦", "门": "門", "卫": "衛", "阳": "陽", "台": "臺", "园": "園", "儿": "兒", "围": "圍", "带": "帶", "电": "電", "帘": "簾", "温": "溫", "湿": "溼", "顶": "頂", "头": "頭", "气": "氣", "净": "淨", "壶": "壺", "机": "機", "护": "護", "锁": "鎖", "体": "體", "单": "單", "风": "風", "统": "統", "扫": "掃", "标": "標", "准": "準", "静": "靜", "强": "強", "饭": "飯", "报": "報", "热": "熱", "干": "幹", "摄": "攝", "离": "離", "云": "雲", "阴": "陰", "雾": "霧", "异": "異", "暂": "暫", "确": "確", "认": "認", "击": "擊", "烟": "煙", "泄": "洩", "触": "觸", "无": "無", "启": "啟", "线": "線", "这": "這", "还": "還", "没": "沒", "区": "區", "检": "檢", "权": "權", "着": "著", "传": "傳", "内": "內", "实": "實", "时": "時", "运": "運", "败": "敗", "际": "際", "节": "節", "场": "場", "请": "請", "浏": "瀏", "览": "覽", "许": "許", "过": "過", "绝": "絕", "创": "創", "读": "讀", "错": "錯", "误": "誤", "务": "務", "联": "聯", "员": "員", "预": "預", "会": "會", "拦": "攔", "脚": "腳", "组": "組", "义": "義", "环": "環", "颜": "顏", "边": "邊", "钟": "鍾", "墙": "牆", "远": "遠", "弹": "彈", "丝": "絲", "记": "記", "画": "畫", "键": "鍵", "盏": "盞", "状": "狀", "态": "態", "称": "稱", "变": "變", "监": "監", "听": "聽", "绘": "繪", "帧": "幀", "适": "適", "盖": "蓋", "挡": "擋", "层": "層", "应": "應", "仅": "僅", "张": "張", "楼": "樓", "冻": "凍", "锅": "鍋", "脑": "腦", "响": "響", "鱼": "魚", "处": "處", "双": "雙", "滚": "滾", "轮": "輪", "缩": "縮", "并": "並", "摆": "擺", "决": "決", "镜": "鏡", "让": "讓", "虚": "虛", "圆": "圓", "范": "範", "选": "選", "择": "擇", "试": "試", "齐": "齊", "删": "刪", "库": "庫", "网": "網", "络": "絡", "样": "樣", "为": "為", "软": "軟", "减": "減", "压": "壓", "贴": "貼", "储": "儲", "随": "隨", "账": "賬", "号": "號", "给": "給", "两": "兩", "钮": "鈕", "获": "獲", "铃": "鈴", "与": "與", "侧": "側", "栏": "欄", "级": "級", "独": "獨", "终": "終", "纯": "純", "较": "較", "计": "計", "宽": "寬", "蓝": "藍", "罗": "羅", "兰": "蘭", "樱": "櫻", "继": "繼", "续": "續", "划": "劃", "该": "該", "荐": "薦", "块": "塊", "乐": "樂", "尽": "盡", "畅": "暢", "叠": "疊", "钉": "釘", "顺": "順", "占": "佔", "满": "滿", "测": "測", "频": "頻", "质": "質", "则": "則", "产": "產", "于": "於", "趋": "趨", "势": "勢", "优": "優", "见": "見", "国": "國", "装": "裝", "余": "餘", "额": "額", "总": "總", "价": "價", "历": "歷", "们": "們", "华": "華", "丽": "麗", "极": "極", "庆": "慶", "达": "達", "条": "條", "纬": "緯", "经": "經", "觉": "覺", "紧": "緊", "断": "斷", "滤": "濾", "询": "詢", "众": "眾", "题": "題", "业": "業", "规": "規", "却": "卻", "弃": "棄", "杂": "雜", "话": "話", "谨": "謹", "补": "補", "钥": "鑰", "旧": "舊", "验": "驗", "凭": "憑", "夹": "夾", "稳": "穩", "严": "嚴", "尝": "嘗", "迁": "遷", "议": "議", "种": "種", "帮": "幫", "仓": "倉", "项": "項", "构": "構", "丢": "丟", "欢": "歡", "链": "鏈", "轻": "輕", "东": "東", "费": "費", "横": "橫", "坚": "堅", "颈": "頸", "悬": "懸", "挂": "掛", "参": "參", "麦": "麥", "车": "車"};
 const S2T_PHRASES = {"布局": "佈局", "签名": "簽名", "台灯": "檯燈", "烘干": "烘乾", "制冷": "製冷", "联系": "聯繫", "本里": "本里", "脚本里": "腳本里", "本里用": "本里用", "脚本里用": "腳本里用", "时钟": "時鐘", "分钟": "分鐘", "钟的": "鐘的", "日志": "日誌", "里加": "里加", "景里加": "景里加", "里加物": "里加物", "场景里加": "場景里加", "景里加物": "景里加物", "里加物体": "里加物體", "定制": "定製", "只影": "隻影", "干净": "乾淨", "尽量": "儘量", "电表": "電錶", "公里": "公里", "复杂": "複雜", "复制": "複製", "控制台": "控制檯", "回复": "回覆", "封后": "封后", "被封后": "被封后", "封后也": "封后也", "被封后也": "被封后也", "封后也可": "封后也可", "发布": "發佈"};
 const S2T_RE = Object.keys(S2T_PHRASES).length ? new RegExp(Object.keys(S2T_PHRASES).sort((a, b) => b.length - a.length).join('|'), 'g') : null;
 function s2t(str){
