@@ -1117,16 +1117,21 @@ body{padding-top:0}
   --stage-a:#182024; --stage-b:#0b0f11;
   --r:14px;
 }
+/* 日光 (daylight) palette: the default. A light, airy ground; tiles are white when a device is on and sink
+   into the ground when it is off; the chrome is ink and grey, so colour only ever means "this is on". */
 :root[data-mode="day"]{
-  --void:#e7ebe9; --panel:rgba(255,255,255,.86); --panel-2:#f3f6f4; --line:rgba(30,50,44,.10); --line-2:rgba(30,50,44,.18);
-  --ink:#18201e; --mute:#5c6964; --dim:#76827d;
-  --amber:#b8720e; --ice:#2a8a74; --heat:#d25c34; --ok:#1d9a5c; --crit:#d23a4c;
-  --fx1:rgba(255,255,255,.9); --fx2:rgba(134,207,184,.22);
-  --deck-a:rgba(255,255,255,.7); --deck-b:rgba(255,255,255,.7);
-  --sw-on:var(--ice); --knob-on:#ffffff; --track:rgba(30,50,44,.14);
-  --navbg:rgba(231,235,233,.86); --navbg2:rgba(240,243,241,.94); --on-accent:#ffffff;
-  --hs-bg:rgba(255,255,255,.96); --hs-ink:#18201e; --hs-ring:rgba(30,50,44,.14);
-  --stage-a:#f3f6f4; --stage-b:#cfdad5;
+  --void:#f3f3f1; --panel:#ffffff; --panel-2:#fafaf9; --line:rgba(0,0,0,.07); --line-2:rgba(0,0,0,.13);
+  --ink:#1c1c1e; --mute:#5c5c61; --dim:#6e6e73;
+  --amber:#b45f06; --ice:#1c1c1e; --heat:#d24f17; --ok:#1e9650; --crit:#d70f2b;
+  --fx1:transparent; --fx2:transparent;
+  --deck-a:#ffffff; --deck-b:#ffffff;
+  --sw-on:#21a052; --knob-on:#ffffff; --track:rgba(0,0,0,.14);
+  --navbg:#f3f3f1; --navbg2:#f3f3f1; --on-accent:#ffffff;
+  --hs-bg:#ffffff; --hs-ink:#1c1c1e; --hs-ring:rgba(0,0,0,.08); --hs-shadow:rgba(0,0,0,.12);
+  --stage-a:#fafafa; --stage-b:#fafafa;
+  --lamp:#f3a22c;                       /* lamplight: the brand mark and scene icons */
+  --tile-shadow:0 1px 2px rgba(0,0,0,.04),0 2px 12px rgba(0,0,0,.04);
+  --sunk:rgba(0,0,0,.04);               /* an off tile sinks into the ground */
 }
 
 /* ---------- type ----------
@@ -1175,9 +1180,6 @@ h1,h2,h3,h4{font-weight:600;line-height:var(--lh-tight)}
 .card.light .sw,.card.switch .sw,.card.fan .sw,.card.humid .sw{margin-left:auto}
 .card.light:not(.on),.card.switch:not(.on),.card.fan:not(.on),.card.climate:not(.on),.card.wh:not(.on),.card.media.paused,.card.vac:not(.on):not(.alert),.card.humid:not(.on){
   background:transparent;border-color:var(--line-2)}
-:root[data-mode="day"] .card.light:not(.on),:root[data-mode="day"] .card.switch:not(.on),:root[data-mode="day"] .card.fan:not(.on),
-:root[data-mode="day"] .card.climate:not(.on),:root[data-mode="day"] .card.wh:not(.on),:root[data-mode="day"] .card.media.paused,:root[data-mode="day"] .card.vac:not(.on):not(.alert),:root[data-mode="day"] .card.humid:not(.on){
-  background:rgba(255,255,255,.28);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .card.light:not(.on) .ic,.card.switch:not(.on) .ic,.card.fan:not(.on) .ic,.card.climate:not(.on) .ic,.card.wh:not(.on) .ic,.card.vac:not(.on):not(.alert) .ic,.card.humid:not(.on) .ic{
   background:transparent;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--dim)}
 .card.light:not(.on) .nm,.card.switch:not(.on) .nm,.card.fan:not(.on) .nm,.card.climate:not(.on) .nm,.card.wh:not(.on) .nm,.card.vac:not(.on):not(.alert) .nm,.card.humid:not(.on) .nm{color:var(--mute)}
@@ -1288,18 +1290,11 @@ input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;b
   .card input[type=range]{height:44px}
 }
 .dial .c,.cam .live,.tank .tick span{font-size:var(--t-meta)}
-/* day mode: cards and scene buttons are solid with a 1px border instead of frosted glass (.ux-profile ban list) */
-:root[data-mode="day"] .card,:root[data-mode="day"] .scene{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:#fbfcfb}
-:root[data-mode="day"] .card.light:not(.on),:root[data-mode="day"] .card.switch:not(.on),:root[data-mode="day"] .card.fan:not(.on),
-:root[data-mode="day"] .card.climate:not(.on),:root[data-mode="day"] .card.wh:not(.on),:root[data-mode="day"] .card.media.paused,
-:root[data-mode="day"] .card.vac:not(.on):not(.alert),:root[data-mode="day"] .card.humid:not(.on){background-color:transparent}
-@media (min-width:1024px){ :root[data-mode="day"] .side > .widget{background:none} }
 
 /* ---------------- 2.1.8: taste pass (app-screen rules, .ux-profile wins) ----------------
    Flat grounds and fills; the only colour effect left is the profile's state glow on devices that are on.
    Icons stand on their own (no tinted squares); a row of cards shares one bottom edge. */
 :root{--shade-a:#2a3235; --shade-b:#2a3235}
-:root[data-mode="day"]{--shade-a:#c3cdc9; --shade-b:#c3cdc9}
 /* ground: flat. The weather-linked background (a display setting) still draws on top of it */
 .bgfx{display:none}
 .stage{background:var(--stage-a)}
@@ -1319,12 +1314,8 @@ input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;b
 /* lit cards: a flat tint of the device's own colour plus the state glow (.ux-profile exception) */
 .card.light.on{background:color-mix(in srgb,rgb(var(--g)) calc((4 + 8*var(--l)) * 1%),var(--panel))}
 .card.on .st{color:#a9b4ae}
-:root[data-mode="day"] .card.on .st{color:var(--mute)}
 .card.switch.on,.card.fan.on{background:color-mix(in srgb,var(--ok) 7%,var(--panel))}
 .card.climate.on{background:color-mix(in srgb,var(--mc) 7%,var(--panel))}
-:root[data-mode="day"] .card.light.on{background:color-mix(in srgb,rgb(var(--g)) calc((8 + 14*var(--l)) * 1%),#fbfcfb)}
-:root[data-mode="day"] .card.switch.on,:root[data-mode="day"] .card.fan.on{background:color-mix(in srgb,var(--ok) 8%,#fbfcfb)}
-:root[data-mode="day"] .card.climate.on{background:color-mix(in srgb,var(--mc) 8%,#fbfcfb)}
 
 /* one bottom edge per row: cards stretch to the row, the controls sit at the foot and the
    name sits right above them, the way a tile reads on a wall tablet */
@@ -1381,12 +1372,10 @@ input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;b
 /* glass removed everywhere (.ux-profile ban list, the 2.1.6 remediation note): solid fills, clear 1px edges */
 .topbar{background:var(--void);-webkit-backdrop-filter:none;backdrop-filter:none}
 .w,.deck{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
-:root[data-mode="day"] .w,:root[data-mode="day"] .deck{background:#fbfcfb}
 .nav{-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (max-width:1023px){ .nav{background:var(--void)} }
 .dock .card,.drawer,.auth-card{-webkit-backdrop-filter:none;backdrop-filter:none}
 .scrim{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(4,6,8,.66)}
-:root[data-mode="day"] .scrim{background:rgba(24,32,30,.42)}
 .deck::after{display:none}
 /* flat grounds for the login page, settings rail and the quake alarm */
 .auth{background:var(--void)}
@@ -1397,11 +1386,70 @@ input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;b
 /* contrast (ux-audit, AA): readings and lit-card text clear 4.5:1; lit icons clear 3:1 in day mode too */
 .ro .s{color:var(--mute)}
 .card.on .val{color:#a9b4ae}
-:root[data-mode="day"] .card.on .st,:root[data-mode="day"] .card.on .val{color:#4a5652}
-:root[data-mode="day"] .card.light.on .ic{color:color-mix(in srgb,rgb(var(--g)) 45%,var(--ink))}
-:root[data-mode="day"] .card.climate.on .ic{color:color-mix(in srgb,var(--mc) 50%,var(--ink))!important}
-:root[data-mode="day"] .card.climate .chip[aria-pressed="true"]{color:#0d1412}
-@media (min-width:1024px){ :root[data-mode="day"] .side > .w{background:none} }
+
+/* ---------------- 2.2.0: 日光, the light theme as the main look ----------------
+   Airy grey-white ground, white tiles with a soft shadow (no outlines), generous radius.
+   A device that is on is a bright white tile with its own colour on the icon, slider and a faint glow;
+   a device that is off sinks into the ground. Chrome stays ink and grey. */
+:root[data-mode="day"]{--r:20px; --shade-a:#d8d8d5; --shade-b:#d8d8d5}
+:root[data-mode="day"] .topbar{background:var(--void);border-bottom-color:rgba(0,0,0,.06)}
+:root[data-mode="day"] .logo{background:var(--lamp)}
+
+/* tiles */
+:root[data-mode="day"] .card{background:#fff;box-shadow:var(--tile-shadow)}
+:root[data-mode="day"] .card:not(.unlocked):not(.arm):not(.alert){border-color:transparent}
+:root[data-mode="day"] .card.light:not(.on),:root[data-mode="day"] .card.switch:not(.on),:root[data-mode="day"] .card.fan:not(.on),
+:root[data-mode="day"] .card.climate:not(.on),:root[data-mode="day"] .card.wh:not(.on),:root[data-mode="day"] .card.media.paused,
+:root[data-mode="day"] .card.vac:not(.on):not(.alert),:root[data-mode="day"] .card.humid:not(.on){background:var(--sunk);box-shadow:none}
+:root[data-mode="day"] .card:not(.on) .nm{color:#3a3a3c}
+:root[data-mode="day"] .card.on .st,:root[data-mode="day"] .card.on .val{color:var(--mute)}
+/* lit: white tile, the device's colour on the icon and a faint glow underneath (.ux-profile state glow) */
+:root[data-mode="day"] .card.light.on{background:#fff;box-shadow:var(--tile-shadow),0 10px 26px -12px rgba(var(--g),calc(.75*var(--l)))}
+:root[data-mode="day"] .card.light.on .ic{color:rgb(var(--gi))}
+:root[data-mode="day"] .card.switch.on,:root[data-mode="day"] .card.fan.on,:root[data-mode="day"] .card.vac.on,:root[data-mode="day"] .card.humid.on{background:#fff;box-shadow:var(--tile-shadow),0 10px 24px -14px rgba(30,150,80,.45)}
+:root[data-mode="day"] .card.climate.on{background:#fff;box-shadow:var(--tile-shadow),0 12px 28px -14px color-mix(in srgb,var(--mc) 70%,transparent)}
+:root[data-mode="day"] .card.climate.on .ic{color:color-mix(in srgb,var(--mc) 55%,var(--ink))!important}
+:root[data-mode="day"] .card.climate .chip[aria-pressed="true"]{color:#1c1c1e}
+:root[data-mode="day"] .card.wh.on{background:#fff;box-shadow:var(--tile-shadow),0 10px 24px -14px color-mix(in srgb,var(--heat) 60%,transparent)}
+:root[data-mode="day"] .card.media:not(.paused){background:#fff}
+:root[data-mode="day"] .card .ic{color:var(--dim)}
+/* controls: grey tracks, white knobs and thumbs, ink for the selected chip */
+/* switches and sliders keep a 3:1 edge (WCAG 1.4.11): an outlined track with a grey knob when off, solid green when on */
+:root[data-mode="day"] .sw{background:rgba(0,0,0,.04);border-color:transparent;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.42)}
+:root[data-mode="day"] .sw::after{background:#76767b}
+:root[data-mode="day"] .on .sw{background:var(--sw-on);box-shadow:none}
+:root[data-mode="day"] .on .sw::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+:root[data-mode="day"] input[type=range]::-webkit-slider-thumb{background:#fff;border:0;width:20px;height:20px;margin-top:-8px;box-shadow:0 0 0 1px rgba(0,0,0,.42),0 1px 4px rgba(0,0,0,.18)}
+:root[data-mode="day"] input[type=range]::-moz-range-thumb{background:#fff;border:0;width:20px;height:20px;box-shadow:0 0 0 1px rgba(0,0,0,.42),0 1px 4px rgba(0,0,0,.18)}
+:root[data-mode="day"] .chip:not([aria-pressed="true"]),:root[data-mode="day"] .btn,:root[data-mode="day"] .step,:root[data-mode="day"] .tp:not(.main){border-color:rgba(0,0,0,.10);background:#fff}
+:root[data-mode="day"] .card:not(.on) .chip:not([aria-pressed="true"]),:root[data-mode="day"] .card:not(.on) .step{background:transparent}
+/* a lit bulb's slider carries the same contrast-safe colour as its icon (a warm white bulb would vanish on white) */
+:root[data-mode="day"] .card.light input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,rgb(var(--gi,120,120,120)) var(--pct),var(--track) var(--pct))}
+:root[data-mode="day"] .card.light input[type=range]::-moz-range-track{background:linear-gradient(90deg,rgb(var(--gi,120,120,120)) var(--pct),var(--track) var(--pct))}
+:root[data-mode="day"] .tp.main{background:var(--ink);color:#fff;border-color:var(--ink)}
+:root[data-mode="day"] .art{background:#efefed;box-shadow:none}
+:root[data-mode="day"] .art::after{background:#fff;box-shadow:none}
+
+/* plan */
+:root[data-mode="day"] .stage{background:var(--stage-a);border-color:transparent;box-shadow:var(--tile-shadow);border-radius:24px}
+:root[data-mode="day"] .sbtn{background:#fff;border-color:rgba(0,0,0,.08)}
+
+/* console rail and the demo notice */
+:root[data-mode="day"] .side .scene,:root[data-mode="day"] .scene{background:#fff;border-color:rgba(0,0,0,.07);box-shadow:none}
+:root[data-mode="day"] .scene .ic{color:var(--amber)}
+:root[data-mode="day"] .side .tab[aria-pressed="true"]{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+:root[data-mode="day"] .tab[aria-pressed="true"] .ti{color:var(--ink)}
+:root[data-mode="day"] .wx-grid div{background:transparent;padding:4px 0}
+:root[data-mode="day"] .w,:root[data-mode="day"] .deck{background:#fff;border-color:transparent;box-shadow:var(--tile-shadow)}
+@media (min-width:1024px){ :root[data-mode="day"] .side > .w,:root[data-mode="day"] .side > .widget{background:none;box-shadow:none} }
+:root[data-mode="day"] .banner{background:#fff;box-shadow:var(--tile-shadow);border-left-color:var(--lamp);border-radius:0 16px 16px 0}
+:root[data-mode="day"] .scrim{background:rgba(28,28,30,.32)}
+:root[data-mode="day"] .nav{border-color:rgba(0,0,0,.06)}
+@media (max-width:1023px){ :root[data-mode="day"] .tab{background:#fff;border-color:rgba(0,0,0,.07);box-shadow:none} :root[data-mode="day"] .tab[aria-pressed="true"]{background:var(--ink);color:#fff} :root[data-mode="day"] .tab[aria-pressed="true"] .ti{color:#fff} }
+@media (max-width:699px){ :root[data-mode="day"] .tab,:root[data-mode="day"] .tab[aria-pressed="true"]{background:none;box-shadow:none;color:var(--mute)} :root[data-mode="day"] .tab[aria-pressed="true"]{color:var(--ink)} :root[data-mode="day"] .tab[aria-pressed="true"] .ti{color:var(--ink)} }
+
+/* wall tablet in landscape (1024-1279): four tiles across, so a room fits on one screen */
+@media (min-width:1024px) and (max-width:1279px){ .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))} }
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -7377,6 +7425,13 @@ function lightRGB(a){
   if (a.color_temp) return k2rgb(1e6/a.color_temp);
   return [255,178,74];
 }
+function lightIconRGB(c){
+  if (Math.max(...c) - Math.min(...c) < 120) return [196,116,0];
+  const L = x => { x /= 255; return x <= .03928 ? x/12.92 : ((x+.055)/1.055)**2.4; };
+  let k = 1, d = c;
+  while (k > .2){ d = c.map(v => Math.round(v*k)); if (.2126*L(d[0]) + .7152*L(d[1]) + .0722*L(d[2]) <= .3) break; k -= .05; }
+  return d;
+}
 function hsv2rgb(h,s,v){ const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))));}; return [f(5),f(3),f(1)]; }
 const pct = (v,min,max) => `${((v-min)/(max-min)*100).toFixed(1)}%`;
 const HVAC = { off:['关闭','#8592ba'], cool:['制冷','#5fd4ff'], heat:['制热','#ff8a5c'], auto:['自动','#4be3a0'], heat_cool:['自动','#4be3a0'], dry:['除湿','#b48cff'], fan_only:['送风','#c7d2ff'] };
@@ -7392,7 +7447,7 @@ function card(e){
     const on = e.state==='on', br = on ? (a.brightness ?? 255) : 0, p = Math.round(br/2.55);
     const dimmable = (a.supported_color_modes||[]).some(m=>m!=='onoff');
     const rgb = lightRGB(a), lvl = on ? (0.25 + 0.75*br/255).toFixed(2) : 0;
-    return `<article class="card light tap${on?' on':''}${un}" data-id="${id}" style="--g:${rgb.join(',')};--l:${lvl}">
+    return `<article class="card light tap${on?' on':''}${un}" data-id="${id}" style="--g:${rgb.join(',')};--gi:${lightIconRGB(rgb).join(',')};--l:${lvl}">
       <div class="top" data-act="toggle"><div class="ic">${ico('bulb')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${on?`亮度 ${p}%`:stateText(e)}</div></div><div class="sw" aria-hidden="true"></div></div>
       ${dimmable?`<div class="rng"><input id="r-${id}" type="range" min="1" max="100" value="${on?p:0}" data-act="bright" aria-label="${nm} 亮度" style="--pct:${on?p:0}%;--c:rgb(${rgb.join(',')})"><span class="val">${on?p+'%':'—'}</span></div>`:''}
     </article>`;
@@ -8115,7 +8170,7 @@ const API_DOC = [
 const PW = 1000, WALL_H = 34, WALL_T = 7;
 const HINT = '拖动可旋转，点设备开关，长按查看详情';
 S.plan = null; S.view = { rx:46, rz:-10 }; S.edit = false; S.dock = null; S.mode = null;
-S.themePref = store.get('aura_theme') || 'auto';
+S.themePref = store.get('aura_theme') || 'day';
 
 const DEMO_PLAN = () => ({ v:1, w:PW, h:720, image:null, hide:[],
   rooms:[
@@ -8872,7 +8927,7 @@ function resolveMode(){
   $('#themeBtn').innerHTML = ico(m==='day'?'sun':'moon',15); $('#themeBtn').setAttribute('aria-label', `切换日夜模式（现在${S.themePref==='auto' ? '跟随日出日落，' : ''}${m==='day' ? '日间' : '夜间'}）`);
   if (m===S.mode) return;
   S.mode = m; document.documentElement.dataset.mode = m; emit('mode', m); startWeatherFx();
-  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', m==='day' ? '#dce7f3' : '#080c19');
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', m==='day' ? '#f3f3f1' : '#101416');
   if (S.plan) refreshPlan();
 }
 $('#themeBtn').addEventListener('click', () => {
@@ -8886,7 +8941,7 @@ $('#themeBtn').addEventListener('click', () => {
 /* ---------------- server mode (寓控服务端) ----------------
    When the page is served by ha-deck-server, it logs in with an account, talks to HA through the
    server's relay (the HA token stays on the server) and stores everything on the server. */
-const DECK_VERSION = '2.1.9';
+const DECK_VERSION = '2.2.0';
 const SRV = { on:false, user:null, version:'', deck:null, models:null, status:null };
 const isAdmin = () => !SRV.on || SRV.user?.role === 'admin';
 
@@ -9136,10 +9191,10 @@ function startWeatherFx(){
   WXFX.kind = kind;
   WXFX.parts = Array.from({ length:n }, () => ({ x:rnd()*W, y:rnd()*H, v:rnd(), s:rnd(), p:rnd()*Math.PI*2 }));
   const fps = d.perf==='fancy' ? 60 : 30, still = d.perf==='fast' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ink = S.mode==='day' ? '30,70,130' : '170,205,255';
+  const ink = S.mode==='day' ? '30,70,130' : '170,205,255', puffInk = S.mode==='day' ? '255,255,255' : ink;
   // pre-rendered sprites: each frame only copies images, which stays cheap on older tablets
   const sprite = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
-  const puff = sprite(256, 128, (x, w, h) => { const gr = x.createRadialGradient(w/2, h/2, 0, w/2, h/2, h/2); gr.addColorStop(0, `rgba(${ink},${kind==='fog' ? .5 : .45})`); gr.addColorStop(1, `rgba(${ink},0)`); x.setTransform(2, 0, 0, 1, 0, 0); x.fillStyle = gr; x.fillRect(0, 0, w/2, h); });
+  const puff = sprite(256, 128, (x, w, h) => { const gr = x.createRadialGradient(w/2, h/2, 0, w/2, h/2, h/2); gr.addColorStop(0, `rgba(${puffInk},${kind==='fog' ? .5 : .45})`); gr.addColorStop(1, `rgba(${puffInk},0)`); x.setTransform(2, 0, 0, 1, 0, 0); x.fillStyle = gr; x.fillRect(0, 0, w/2, h); });
   const glow = kind==='sun' ? sprite(512, 512, (x, w, h) => { const r = x.createRadialGradient(w/2, h/2, 4, w/2, h/2, w/2); r.addColorStop(0, 'rgba(255,214,140,.30)'); r.addColorStop(.35, 'rgba(255,214,140,.08)'); r.addColorStop(1, 'rgba(255,214,140,0)'); x.fillStyle = r; x.fillRect(0, 0, w, h); }) : null;
   const rays = kind==='sun' ? sprite(512, 512, (x, w, h) => { x.translate(w/2, h/2); for (let i = 0; i < 12; i++){ x.rotate(Math.PI/6); x.fillStyle = 'rgba(255,220,160,.05)'; x.beginPath(); x.moveTo(0,0); x.lineTo(-12, h/2); x.lineTo(12, h/2); x.fill(); } }) : null;
   const frame = t => {

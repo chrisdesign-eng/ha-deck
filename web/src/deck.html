@@ -859,6 +859,13 @@ function lightRGB(a){
   if (a.color_temp) return k2rgb(1e6/a.color_temp);
   return [255,178,74];
 }
+function lightIconRGB(c){
+  if (Math.max(...c) - Math.min(...c) < 120) return [196,116,0];
+  const L = x => { x /= 255; return x <= .03928 ? x/12.92 : ((x+.055)/1.055)**2.4; };
+  let k = 1, d = c;
+  while (k > .2){ d = c.map(v => Math.round(v*k)); if (.2126*L(d[0]) + .7152*L(d[1]) + .0722*L(d[2]) <= .3) break; k -= .05; }
+  return d;
+}
 function hsv2rgb(h,s,v){ const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))));}; return [f(5),f(3),f(1)]; }
 const pct = (v,min,max) => `${((v-min)/(max-min)*100).toFixed(1)}%`;
 const HVAC = { off:['关闭','#8592ba'], cool:['制冷','#5fd4ff'], heat:['制热','#ff8a5c'], auto:['自动','#4be3a0'], heat_cool:['自动','#4be3a0'], dry:['除湿','#b48cff'], fan_only:['送风','#c7d2ff'] };
@@ -874,7 +881,7 @@ function card(e){
     const on = e.state==='on', br = on ? (a.brightness ?? 255) : 0, p = Math.round(br/2.55);
     const dimmable = (a.supported_color_modes||[]).some(m=>m!=='onoff');
     const rgb = lightRGB(a), lvl = on ? (0.25 + 0.75*br/255).toFixed(2) : 0;
-    return `<article class="card light tap${on?' on':''}${un}" data-id="${id}" style="--g:${rgb.join(',')};--l:${lvl}">
+    return `<article class="card light tap${on?' on':''}${un}" data-id="${id}" style="--g:${rgb.join(',')};--gi:${lightIconRGB(rgb).join(',')};--l:${lvl}">
       <div class="top" data-act="toggle"><div class="ic">${ico('bulb')}</div><div class="meta"><div class="nm">${nm}</div><div class="st">${on?`亮度 ${p}%`:stateText(e)}</div></div><div class="sw" aria-hidden="true"></div></div>
       ${dimmable?`<div class="rng"><input id="r-${id}" type="range" min="1" max="100" value="${on?p:0}" data-act="bright" aria-label="${nm} 亮度" style="--pct:${on?p:0}%;--c:rgb(${rgb.join(',')})"><span class="val">${on?p+'%':'—'}</span></div>`:''}
     </article>`;
@@ -1597,7 +1604,7 @@ const API_DOC = [
 const PW = 1000, WALL_H = 34, WALL_T = 7;
 const HINT = '拖动可旋转，点设备开关，长按查看详情';
 S.plan = null; S.view = { rx:46, rz:-10 }; S.edit = false; S.dock = null; S.mode = null;
-S.themePref = store.get('aura_theme') || 'auto';
+S.themePref = store.get('aura_theme') || 'day';
 
 const DEMO_PLAN = () => ({ v:1, w:PW, h:720, image:null, hide:[],
   rooms:[
@@ -2354,7 +2361,7 @@ function resolveMode(){
   $('#themeBtn').innerHTML = ico(m==='day'?'sun':'moon',15); $('#themeBtn').setAttribute('aria-label', `切换日夜模式（现在${S.themePref==='auto' ? '跟随日出日落，' : ''}${m==='day' ? '日间' : '夜间'}）`);
   if (m===S.mode) return;
   S.mode = m; document.documentElement.dataset.mode = m; emit('mode', m); startWeatherFx();
-  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', m==='day' ? '#dce7f3' : '#080c19');
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', m==='day' ? '#f3f3f1' : '#101416');
   if (S.plan) refreshPlan();
 }
 $('#themeBtn').addEventListener('click', () => {

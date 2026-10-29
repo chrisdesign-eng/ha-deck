@@ -128,10 +128,10 @@ function startWeatherFx(){
   WXFX.kind = kind;
   WXFX.parts = Array.from({ length:n }, () => ({ x:rnd()*W, y:rnd()*H, v:rnd(), s:rnd(), p:rnd()*Math.PI*2 }));
   const fps = d.perf==='fancy' ? 60 : 30, still = d.perf==='fast' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ink = S.mode==='day' ? '30,70,130' : '170,205,255';
+  const ink = S.mode==='day' ? '30,70,130' : '170,205,255', puffInk = S.mode==='day' ? '255,255,255' : ink;
   // pre-rendered sprites: each frame only copies images, which stays cheap on older tablets
   const sprite = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
-  const puff = sprite(256, 128, (x, w, h) => { const gr = x.createRadialGradient(w/2, h/2, 0, w/2, h/2, h/2); gr.addColorStop(0, `rgba(${ink},${kind==='fog' ? .5 : .45})`); gr.addColorStop(1, `rgba(${ink},0)`); x.setTransform(2, 0, 0, 1, 0, 0); x.fillStyle = gr; x.fillRect(0, 0, w/2, h); });
+  const puff = sprite(256, 128, (x, w, h) => { const gr = x.createRadialGradient(w/2, h/2, 0, w/2, h/2, h/2); gr.addColorStop(0, `rgba(${puffInk},${kind==='fog' ? .5 : .45})`); gr.addColorStop(1, `rgba(${puffInk},0)`); x.setTransform(2, 0, 0, 1, 0, 0); x.fillStyle = gr; x.fillRect(0, 0, w/2, h); });
   const glow = kind==='sun' ? sprite(512, 512, (x, w, h) => { const r = x.createRadialGradient(w/2, h/2, 4, w/2, h/2, w/2); r.addColorStop(0, 'rgba(255,214,140,.30)'); r.addColorStop(.35, 'rgba(255,214,140,.08)'); r.addColorStop(1, 'rgba(255,214,140,0)'); x.fillStyle = r; x.fillRect(0, 0, w, h); }) : null;
   const rays = kind==='sun' ? sprite(512, 512, (x, w, h) => { x.translate(w/2, h/2); for (let i = 0; i < 12; i++){ x.rotate(Math.PI/6); x.fillStyle = 'rgba(255,220,160,.05)'; x.beginPath(); x.moveTo(0,0); x.lineTo(-12, h/2); x.lineTo(12, h/2); x.fill(); } }) : null;
   const frame = t => {

@@ -1,6 +1,6 @@
 {
   "name": "ha-deck-server",
-  "version": "2.1.9",
+  "version": "2.2.0",
   "description": "寓控中枢服务端：账号登录、HA 连接中转、AI 助手、MCP、安防提醒",
   "type": "module",
   "main": "server.js",
