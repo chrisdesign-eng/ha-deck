@@ -127,8 +127,8 @@ function stDisplay(){
     + (admin ? ROW('正在编辑', `<b>${esc(prof ? prof.name : '共享默认方案')}</b>${prof ? `<button class="mini" type="button" data-prof-rename>重命名</button><button class="mini danger" type="button" data-prof-del>删除</button>` : ''}`) : ''),
     admin ? `<button class="ghost st-hb" type="button" data-prof-new>${ico('plus',15)}新建独立方案</button>` : '');
   if (!admin) return profiles + G('sun', '日夜模式', '', ROW('模式', `<select id="themePref">${opt('auto','跟随日出日落',S.themePref)}${opt('day','始终日间',S.themePref)}${opt('night','始终夜间',S.themePref)}</select>`)) + `<p class="note st-foot-note">其他显示设置由管理员管理。</p>`;
-  const bg = G('palette', '全局背景', '默认使用跟随实时天气的动态背景（晴天的阳光、雨雪、雷电、雾）。也可以换成自己的图片。',
-    ROW('背景样式', SEG('disp:bg', [['weather', '天气联动'], ['image', '自定义图片'], ['plain', '纯色']]))
+  const bg = G('palette', '全局背景', '默认是干净的纯色背景。也可以换成跟随实时天气的动态背景（晴天的阳光、雨雪、雷电、雾），或者自己的图片。',
+    ROW('背景样式', SEG('disp:bg', [['plain', '纯色'], ['weather', '天气联动'], ['image', '自定义图片']]))
     + (d.bg==='image' ? ROW('背景图片', `${d.bgImage ? `<img class="st-thumb" src="${d.bgImage}" alt="当前背景">` : ''}<button class="ghost" type="button" data-bg-upload>${d.bgImage ? '更换图片' : '选择图片'}</button>`, '支持 PNG、JPG、WebP、GIF。GIF 动图在平板上比较耗电。')
       + ROW('背景压暗', RNG('disp:bgDim', 0, .9, .05, '')) : ''));
   const zoomInfo = `<div class="st-pills"><span>当前缩放 <b>×${S.zoom || 1}</b></span><span>实际渲染 <b>${Math.round(innerWidth / (S.zoom || 1))}×${Math.round(innerHeight / (S.zoom || 1))}</b></span></div>`;

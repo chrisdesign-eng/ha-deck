@@ -1101,7 +1101,7 @@
 高性能 ⇒ High performance
 高级功能 ⇒ Advanced
 默认 ⇒ Default
-默认使用跟随实时天气的动态背景（晴天的阳光、雨雪、雷电、雾）。也可以换成自己的图片。 ⇒ By default the background follows the live weather (sun, rain, snow, lightning, fog). You can use your own image instead.
+默认是干净的纯色背景。也可以换成跟随实时天气的动态背景（晴天的阳光、雨雪、雷电、雾），或者自己的图片。 ⇒ The background is a clean solid colour by default. You can switch to one that follows the live weather (sun, rain, snow, lightning, fog), or use your own image.
 默认关闭。开启后可以用语音或聊天开门，请谨慎 ⇒ Off by default. When on, doors can be unlocked by voice or chat; use with care
 默认： ⇒ Default:
 （仅小组件） ⇒ (widgets only)

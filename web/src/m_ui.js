@@ -1,5 +1,5 @@
 /* ---------------- config (v2): display, widgets, energy, cameras, pages … ---------------- */
-const DISPLAY0 = () => ({ bg:'weather', bgImage:'', bgDim:.45, scale:false, designWidth:1440, maxWidth:1680, side:'left', sideWidth:340, font:'m', perf:'balanced',
+const DISPLAY0 = () => ({ bg:'plain', bgImage:'', bgDim:.45, scale:false, designWidth:1440, maxWidth:1680, side:'left', sideWidth:340, font:'m', perf:'balanced',
   saver:{ enabled:false, idle:120, mode:'clock', html:'', pos:'bl' }, debug:false, eventWall:false });
 const CORE_WIDGETS = ['clock','overview','scenes','rooms'];
 const DEFAULT_SIDEBAR = () => [

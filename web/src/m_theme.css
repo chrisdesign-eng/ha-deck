@@ -348,3 +348,53 @@ input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;b
 
 /* wall tablet in landscape (1024-1279): four tiles across, so a room fits on one screen */
 @media (min-width:1024px) and (max-width:1279px){ .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))} }
+
+/* ---------------- 2.2.1: a cleaner screen ----------------
+   One surface for every tile, nothing said twice, nothing drawn just for decoration. */
+/* numbers appear once: the status line already says "亮度 80%", so the slider drops its copy */
+.card.light .rng .val,.card.fan .rng .val,.card.humid .rng .val,.cover .rng .val{display:none}
+/* a light or fan that is off shows no slider until it is switched on */
+.card.light:not(.on) .rng,.card.fan:not(.on) .rng{display:none}
+/* cover: the slider and the three buttons say it all; no drawn window */
+.cov{grid-template-columns:1fr}
+.cov .window{display:none}
+/* plan: devices that are off are quiet dots (the tap target stays 38px); badges and the hint go */
+.hs:not(.on):not(.cap):not(.sel) .hd{background:transparent;border-color:transparent}
+.hs:not(.on):not(.cap):not(.sel) .hd svg{opacity:0}
+.hs:not(.on):not(.cap):not(.sel) .hd::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--hs-bg);box-shadow:0 0 0 1.5px var(--mute)}
+@media (hover:hover){ .hs:not(.on):not(.cap):hover .hd{background:var(--hs-bg);border-color:var(--hs-ring)} .hs:not(.on):not(.cap):hover .hd svg{opacity:1} .hs:not(.on):not(.cap):hover .hd::after{display:none} }
+.hs:not(.on):not(.cap):focus-visible .hd{background:var(--hs-bg);border-color:var(--hs-ring)}
+.hs:not(.on):not(.cap):focus-visible .hd svg{opacity:1}
+.hs:not(.on):not(.cap):focus-visible .hd::after{display:none}
+.hs .bd{display:none}
+.hs.cap.off b,.hs.cap.off i,.hs.cap.off span{display:none}
+.hs.cap.off{padding:8px}
+.stage-hint{display:none}
+
+/* daylight: every tile white, no glow, no outlines; on and off are told by the icon, the switch and the words */
+:root[data-mode="day"] .card,
+:root[data-mode="day"] .card.light:not(.on),:root[data-mode="day"] .card.switch:not(.on),:root[data-mode="day"] .card.fan:not(.on),
+:root[data-mode="day"] .card.climate:not(.on),:root[data-mode="day"] .card.wh:not(.on),:root[data-mode="day"] .card.media.paused,
+:root[data-mode="day"] .card.vac:not(.on):not(.alert),:root[data-mode="day"] .card.humid:not(.on),
+:root[data-mode="day"] .card.light.on,:root[data-mode="day"] .card.switch.on,:root[data-mode="day"] .card.fan.on,:root[data-mode="day"] .card.vac.on,
+:root[data-mode="day"] .card.humid.on,:root[data-mode="day"] .card.climate.on,:root[data-mode="day"] .card.wh.on{background:#fff;box-shadow:var(--tile-shadow)}
+:root[data-mode="day"] .card:not(.on) .nm{color:var(--ink)}
+:root[data-mode="day"] .card:not(.on):not(.lock):not(.cover):not(.camcard) .st{color:var(--dim)}
+/* controls: soft grey fills instead of outlines */
+:root[data-mode="day"] .chip:not([aria-pressed="true"]),:root[data-mode="day"] .card:not(.on) .chip:not([aria-pressed="true"]),
+:root[data-mode="day"] .btn,:root[data-mode="day"] .step,:root[data-mode="day"] .card:not(.on) .step,:root[data-mode="day"] .tp:not(.main){background:#f2f2f0;border-color:transparent;color:var(--ink)}
+:root[data-mode="day"] .chip:not([aria-pressed="true"]){color:#3a3a3c}
+:root[data-mode="day"] .sw{background:#8e8e93;box-shadow:none}
+:root[data-mode="day"] .sw::after{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+:root[data-mode="day"] input[type=range]::-webkit-slider-thumb{box-shadow:0 0 0 1px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.2)}
+:root[data-mode="day"] input[type=range]::-moz-range-thumb{box-shadow:0 0 0 1px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.2)}
+/* plan labels: white pills without a ring */
+:root[data-mode="day"] .rlabel,:root[data-mode="day"] .hs.cap,:root[data-mode="day"] .hs .hd,:root[data-mode="day"] .sbtn{border-color:transparent;box-shadow:0 1px 3px rgba(0,0,0,.10)}
+:root[data-mode="day"] .hs:not(.on):not(.cap):not(.sel) .hd{box-shadow:none}
+/* console: the weather details lose their icons, the scenes their outlines */
+.wx-grid svg{display:none}
+.wx-grid div{grid-template-columns:1fr}
+:root[data-mode="day"] .side .scene,:root[data-mode="day"] .scene{border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+:root[data-mode="day"] .side .tab[aria-pressed="true"]{box-shadow:0 1px 2px rgba(0,0,0,.05)}
+/* an air conditioner that is off marks "关闭" in ink, not in a mode colour */
+:root[data-mode="day"] .card.climate:not(.on) .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
