@@ -230,7 +230,7 @@ const FAV_CATS = [['light','智能灯光','bulb',['light']],['climate','空调�
   ['func','功能开关与场景','spark',['scene','script','input_boolean','button']],['sensor','环境传感','wind',['sensor','binary_sensor']],['media','媒体播放器','tv',['media_player']],['other','其他实体','eye',['*']]];
 function stDevices(){
   const fav = G('star', '常用设备', '勾选最常用的设备，它们会出现在「常用设备」组件里，一点就能控制。',
-    `<div class="ad-list">${FAV_CATS.map(([k, l, ic]) => `<div class="ad-row"><span class="ad-ic">${ico(ic,16)}</span><div class="ad-col"><b style="font-weight:500">${l}</b><small>已选 ${(S.cfg.fav[k] || []).length} 个</small></div><button class="primary mini-p" type="button" data-fav="${k}">点击配置</button></div>`).join('')}</div>`);
+    `<div class="ad-list">${FAV_CATS.map(([k, l, ic]) => `<div class="ad-row"><span class="ad-ic">${ico(ic,16)}</span><div class="ad-col"><b style="font-weight:500">${l}</b><small>已选 ${(S.cfg.fav[k] || []).length} 个</small></div><button class="ghost mini-p" type="button" data-fav="${k}" aria-label="选择${l}">选择设备</button></div>`).join('')}</div>`);
   const list = rooms(true), c = S.cfg;
   const roomsG = G('home', '房间', '调整显示顺序和名称。隐藏的房间不会出现在设备列表和房间导航里。改名只影响面板，不会改动 HA。',
     `<div class="ad-list">${list.map((r, i) => `<div class="ad-row"><span class="ad-ic">${ico(roomIcon(r.name),16)}</span>

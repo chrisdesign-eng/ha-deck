@@ -1048,12 +1048,20 @@ function renderStats(){
   const wx = all.find(e=>dom(e.entity_id)==='weather');
   const active = all.filter(e=>['climate','media_player','fan','switch'].includes(dom(e.entity_id)) && !['off','idle','standby','unavailable','unknown'].includes(e.state)).length;
   const lockOpen = all.filter(e=>dom(e.entity_id)==='lock' && e.state!=='locked').length;
-  $('#readouts').innerHTML = [
-    ['室外', wx ? `${Math.round(wx.attributes.temperature)}<small>°C</small>` : '—', wx ? `${WX[wx.state]||wx.state}，湿度 ${wx.attributes.humidity ?? '—'}%` : '未配置天气'],
+  // each reading says one thing, with a line that belongs to it; outdoor weather lives in the weather card when it is shown
+  const lightRooms = new Set(lights.filter(l=>l.state==='on').map(l=>S.entArea[l.entity_id]).filter(Boolean)).size;
+  const locks = all.filter(e=>dom(e.entity_id)==='lock');
+  const wxCard = (S.cfg.widgets || []).some(w => w.type==='weather' && w.place!=='off' && w.place!=='hidden');
+  const items = [
     ['室内均温', avg!=null ? `${avg.toFixed(1)}<small>°C</small>` : '—', temps.length>1 ? `各房间 ${Math.min(...temps.map(e=>+e.state)).toFixed(1)}–${Math.max(...temps.map(e=>+e.state)).toFixed(1)}°C` : temps.length ? '1 个温度传感器' : '没有温度传感器'],
-    ['灯光', `${lights.filter(l=>l.state==='on').length}<small>/ ${lights.length}</small>`, `${active} 台设备运行中`],
-    ['实时功率', power!=null ? (power>=1000 ? `${(power/1000).toFixed(2)}<small>kW</small>` : `${Math.round(power)}<small>W</small>`) : '—', lockOpen ? `<span style="color:var(--crit)">${lockOpen} 把门锁未上锁</span>` : '门锁均已上锁']
-  ].map(([k,v,s])=>`<div class="ro"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+    ['灯光', `${lights.filter(l=>l.state==='on').length}<small>/ ${lights.length}</small>`, lightRooms ? `${lightRooms} 个房间亮着灯` : '都关着'],
+    ['实时功率', power!=null ? (power>=1000 ? `${(power/1000).toFixed(2)}<small>kW</small>` : `${Math.round(power)}<small>W</small>`) : '—', `${active} 台设备运行中`],
+    locks.length ? ['门锁', lockOpen ? `<span style="color:var(--crit)">${lockOpen}<small>/ ${locks.length}</small></span>` : '已锁', lockOpen ? `<span style="color:var(--crit)">${lockOpen} 把没上锁</span>` : locks.length===1 ? `${name(locks[0])}已上锁` : `${locks.length} 把门锁都已上锁`]
+      : ['室外', wx ? `${Math.round(wx.attributes.temperature)}<small>°C</small>` : '—', wx ? `${WX[wx.state]||wx.state}，湿度 ${wx.attributes.humidity ?? '—'}%` : '未配置天气']
+  ];
+  if (!wxCard && wx && locks.length) items.unshift(['室外', `${Math.round(wx.attributes.temperature)}<small>°C</small>`, `${WX[wx.state]||wx.state}，湿度 ${wx.attributes.humidity ?? '—'}%`]), items.splice(3, 1);
+  $('#readouts').innerHTML = items
+    .map(([k,v,s])=>`<div class="ro"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 }
 function updateEntity(id){
   const e = S.entities[id];

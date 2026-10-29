@@ -184,8 +184,6 @@ draw(); deck.every(1000, draw);` } },
       if (a.humidity != null) cells.push(['drop', '湿度', Math.round(a.humidity) + '%']);
       if (a.wind_speed != null || a.wind_bearing != null) cells.push(['wind', '风', deck.windText(a.wind_bearing, a.wind_speed, a.wind_speed_unit).replace('风 ', ' ')]);
       if (a.uv_index != null) cells.push(['sun', '紫外线', Math.round(a.uv_index) + ' ' + deck.uvText(a.uv_index)]);
-      if (a.pressure != null) cells.push(['chart', '气压', Math.round(a.pressure) + ' ' + (a.pressure_unit || 'hPa')]);
-      if (a.visibility != null) cells.push(['globe', '能见度', a.visibility + ' ' + (a.visibility_unit || 'km')]);
       if (sun) cells.push([sun.up ? 'moon' : 'sun', sun.up ? '日落' : '日出', hm(sun.up ? sun.set : sun.rise)]);
       el.innerHTML = '<div class="wx"><div class="wx-ic">' + deck.icon(deck.weatherIcon(w.state), 40) + '</div>' +
         '<div style="flex:1;min-width:0"><div class="wx-t">' + (a.temperature != null ? Math.round(a.temperature) : '—') + '<small>' + (a.temperature_unit || '°C') + '</small></div><div class="wx-s">' + deck.esc(deck.weatherText(w.state)) + (a.apparent_temperature != null ? '，体感 ' + Math.round(a.apparent_temperature) + '°' : '') + '</div></div>' +

@@ -398,3 +398,26 @@ input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;b
 :root[data-mode="day"] .side .tab[aria-pressed="true"]{box-shadow:0 1px 2px rgba(0,0,0,.05)}
 /* an air conditioner that is off marks "关闭" in ink, not in a mode colour */
 :root[data-mode="day"] .card.climate:not(.on) .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+/* weather details: one row, as many columns as there are readings */
+.wx-grid{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
+
+/* settings, same rules as the panel: plain icons, no rings, quiet rows */
+.st-gi{width:24px;height:24px;background:none;color:var(--mute);margin-top:1px}
+#stNav button[aria-current="page"]{box-shadow:none}
+:root[data-mode="day"] #stNav button[aria-current="page"]{background:#ececea}
+:root[data-mode="day"] #stNav button[aria-current="page"] svg{color:var(--ink)}
+.ad-ic{background:none;width:24px;height:24px}
+.ad-list{gap:0}
+.ad-list > .ad-row{border:0;border-radius:0;background:none;padding:10px 2px;border-bottom:1px solid var(--line)}
+.ad-list > .ad-row:last-child{border-bottom:0}
+:root[data-mode="day"] .st-g{border-color:transparent;box-shadow:var(--tile-shadow)}
+:root[data-mode="day"] .ghost{background:#f2f2f0;border-color:transparent}
+:root[data-mode="day"] .st-card{background:#fafaf9;border-color:transparent}
+/* climate modes wrap into even rows (3+2, 2+2) instead of leaving one chip alone on a line */
+.clim .ctl{container-type:inline-size}
+.clim .chips:has(> :nth-child(5)){display:grid;grid-template-columns:repeat(3,max-content)}
+@container (max-width:250px){ .clim .chips:has(> :nth-child(4):last-child){display:grid;grid-template-columns:repeat(2,max-content)} }
+/* modes inside a narrow tile sit in one even row (two rows of two when there are four), so the tile stays short */
+.card.vac .chips,.card.humid .chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.card.vac .chips:has(> :nth-child(4)),.card.humid .chips:has(> :nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+.card.vac .chip,.card.humid .chip{padding-inline:4px;text-align:center}
